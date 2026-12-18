@@ -1,0 +1,622 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks,
+  pdftitle={Sharp All-Dimension Resolution of Shchesnovich's Zero-Output-Probability Conjecture in Multi-Photon Linear Optics},
+  pdfauthor={Lluis Eriksson}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\Un}{U}
+
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+\newcommand{\ketbra}[2]{\lvert #1 \rangle \langle #2 \rvert}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hil}{\mathcal{H}}
+
+\title{\textbf{Sharp All-Dimension Resolution of Shchesnovich's Zero-Output-Probability Conjecture in Multi-Photon Linear Optics}}
+\author{Lluis Eriksson}
+\date{December 18, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In his foundational theory of partial indistinguishability for multi-photon interference in linear optical multiports (\emph{Phys.\ Rev.\ A} \textbf{91}, 013844, 2015), V.~S.~Shchesnovich formulated the \emph{zero-output-probability conjecture}: an exact zero of an output probability in an arbitrary linear optical network with partially distinguishable photons arises exclusively from exact destructive interference among a subset of completely indistinguishable photons, and remains equal to zero whenever the degree of distinguishability among only partially indistinguishable photons is varied. The conjecture was reaffirmed as open in Section~3 of Bezerra and Shchesnovich (\emph{New J.\ Phys.} \textbf{25}, 093047, 2023). Here we completely resolve this conjecture across every photon number $N \ge 2$ and every internal-state span dimension $r = \dim \spn\{\ket{\phi_1},\dots,\ket{\phi_N}\} \in \{1,\dots,N\}$, establishing a sharp dichotomy at $r = N - 1$. First (Theorem~\ref{thm:necessary}), for all $N \ge 1$, all $N \times N$ transition submatrices $A = U[\mathbf{m}\mid\mathbf{n}]$ (collision-free or bunched), and all pure or product-mixed internal states $\rho_1,\dots,\rho_N$, vanishing output probability implies $\per(A) = 0$, rigorously establishing the universal necessary condition $P_{\mathrm{partial}} = 0 \Rightarrow P_{\mathrm{indist}} = 0$. Second (Theorem~\ref{thm:positive}), whenever the input internal states are pairwise linearly independent and span a subspace of dimension $r \ge N - 1$, every vanishing output probability is trivial ($P_{\mathrm{dist}} = 0$, i.e., every single $N$-photon path amplitude vanishes); in particular, Shchesnovich's conjecture holds unconditionally for all $N \le 3$, all unitaries with arbitrary zero entries, all bunched configurations, and all pure or product-mixed internal states. Third (Theorem~\ref{thm:refutation}), both clauses of the conjecture fail for every pair $(N, r)$ with $N \ge 4$ and $2 \le r \le N - 2$: we construct explicit, connected, square special-orthogonal interferometers $U_N \in \SO(N)$ (zero ancilla modes) and $N$ strictly pairwise partially indistinguishable pure states ($0 < \lvert\braket{\phi_a}{\phi_b}\rvert < 1$ for all $a < b$) spanning $\C^r$ with exact collision-free probability $P = 0$, strictly positive distinguishable probability $P_{\mathrm{dist}}(U_N) = \frac{1}{4}(337/625)^{N-3} > 0$, immediate quadratic revival $P(\delta) > 0$ under arbitrary nonzero perturbation $\delta$ of partial distinguishability, and an anti-Hong-Ou-Mandel revival when two photons are made identical. Moreover (Theorem~\ref{thm:collective}), for every even $N = 2m \ge 4$ we construct irreducible permanent-determinant interferometers $U_{2m}(W_m) \in \SO(2m)$ exhibiting genuinely collective $2m$-photon cancellation with no canceling proper subset. Fourth (Theorem~\ref{thm:rigidity}), we establish $\GL(r,\C)$ projective invariance of the zero locus, an exact Bloch-sphere cross-ratio law at $N = 4$, and a sharp mixed-state rigidity dichotomy: at $N = 4$, disjoint-support product mixed states can yield a nontrivial zero only if all four states are pure with $r = 2$, whereas for every $N \ge 5$ disjoint-support zeros exist with up to $N - 4$ strictly mixed photons. Every finite algebraic identity, rational certificate, and universal inductive contraction step is independently verified by exact rational arithmetic, 60-digit high-precision checks, adversarial tests, and a standalone \texttt{Init}-only Lean~4.36.0 formalization.
+\end{abstract}
+
+\section{Introduction}
+
+Multi-photon interference in linear optical networks lies at the heart of quantum optics, photonic quantum information processing, and Boson Sampling. When two completely indistinguishable photons enter opposite ports of a balanced $50:50$ beam splitter, the Hong-Ou-Mandel (HOM) effect \cite{HOM1987} enforces exact destructive interference of the coincidence output $(1,1)$, yielding an exact zero output probability. Any nonzero distinguishability between the two photons (in polarization, spectrum, or arrival time) immediately lifts this zero.
+
+For $N \ge 3$ photons in an $M$-mode linear optical unitary network $U \in \Un(M)$, the relationship between partial distinguishability and exact suppression laws is far subtler. Tichy, Lim, Ra, Mintert, Kim, and Buchleitner \cite{Tichy2011} discovered non-monotonic interference transitions for four partially distinguishable photons, and Tichy, Mayer, Buchleitner, and M\o lmer \cite{Tichy2014} demonstrated Fourier-interferometer suppression events that remain exactly zero even when one photon is partially distinguishable from the remaining $N-1$ identical photons. Building on these phenomena, Shchesnovich \cite{Shchesnovich2015} developed a comprehensive partial indistinguishability formalism expressing multi-photon probabilities in terms of matrix permanents and Gram matrices of internal states, and formulated the following \emph{zero-output-probability conjecture} verbatim in Section~III.C.2 of \cite{Shchesnovich2015}:
+
+\begin{quote}
+\emph{The condition for exactly zero output probability of some output configuration is an exact cancellation of path amplitudes of completely indistinguishable photons (generally, a subset of all input photons). Moreover, in such cases the output probability remains equal to zero when degree of distinguishability (for instance, difference in the arrival times) between only partially indistinguishable photons is changed.}
+\end{quote}
+
+Shchesnovich verified this statement in \cite{Shchesnovich2015} for arbitrary numbers of groups of identical photons whose distinct group states are linearly independent, and gave a partial argument for $N = 3$ linearly dependent pure states under the simplifying assumption of nonvanishing diagonal amplitudes ($\hat{U}_{ii} \neq 0$) and single-photon-per-mode collision-free configurations. Tichy \cite{Tichy2015} studied multidimensional tensor permanents for partially distinguishable bosons and cited \cite{Shchesnovich2015} for the weaker implication that an event suppressed for partially distinguishable particles must also be suppressed for completely indistinguishable bosons. Dittel, Dufour, Walschaers, Weihs, Buchleitner, and Keil \cite{Dittel2018PRL,Dittel2018PRA} established general algebraic suppression laws from permutation symmetries and observed consistency with Shchesnovich's conjecture across all symmetry-induced suppression laws. More recently, Seron, Novo, and Cerf \cite{Seron2023} disproved the distinct \emph{generalized bunching conjecture} (showing that multi-mode bunching need not be maximized by completely indistinguishable bosons), while Bezerra and Shchesnovich \cite{Bezerra2023} discovered suppression laws beyond permutation symmetry and reaffirmed Shchesnovich's 2015 zero-output-probability conjecture in Section~3 of \cite{Bezerra2023}.
+
+\subsection{Main Results}
+
+In this paper we completely settle Shchesnovich's zero-output-probability conjecture across every photon number $N \ge 2$ and every internal-state span dimension $r = \dim \spn\{\ket{\phi_1},\dots,\ket{\phi_N}\} \in \{1,\dots,N\}$. Our four main theorems expose a sharp algebraic phase boundary at $r = N - 1$, summarized in Figure~\ref{fig:phase}:
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/fig1_phase_diagram.pdf}
+\caption{Sharp $(N, r)$ phase diagram of Shchesnovich's zero-output-probability conjecture for pairwise linearly independent pure internal states spanning a subspace of dimension $r = \dim\spn\{\ket{\phi_1},\dots,\ket{\phi_N}\}$. For all $r \ge N - 1$ (blue circles, including every $N \le 3$), Theorem~\ref{thm:positive} proves that every zero output probability is trivial ($P_{\mathrm{dist}} = 0$). For every pair $(N, r)$ with $N \ge 4$ and $2 \le r \le N - 2$ (red diamonds), Theorem~\ref{thm:refutation} constructs explicit square special-orthogonal interferometers $U_N \in \SO(N)$ refuting both clauses of the conjecture. The minimal threshold $(N, r) = (4, 2)$ exhibits pure-only rigidity for disjoint-support mixed states (Theorem~\ref{thm:rigidity}), while $(N, r) = (5, 3)$ marks the onset of disjoint-support mixed-state zeros.}
+\label{fig:phase}
+\end{figure}
+
+\begin{enumerate}[leftmargin=1.8em]
+\item \textbf{Universal necessary condition (Theorem~\ref{thm:necessary}):} For every $N \ge 1$, every $N \times N$ transition submatrix $A = U[\mathbf{m}\mid\mathbf{n}]$ (collision-free or bunched), and arbitrary pure or product-mixed internal states $\rho_1,\dots,\rho_N$, vanishing output probability implies $\per(A) = 0$ (equivalently, $P_{\mathrm{indist}} = 0$). Our one-line proof evaluates a rank-one symmetric functional $\bra{v^{\otimes N}}\Psi(A,\boldsymbol{\phi})\rangle = \per(A)\prod_{a=1}^N \braket{v}{\phi_a}$ with a nonvanishing Vandermonde test vector $v(t)$, rigorously establishing the implication cited in \cite{Tichy2015}.
+
+\item \textbf{Unconditional positive theorem for $r \ge N - 1$ and all $N \le 3$ (Theorem~\ref{thm:positive}):} For every $N \ge 2$, every matrix $A \in \C^{N \times N}$ (without nonvanishing-diagonal or unitarity restrictions, covering all bunched inputs and outputs), and any pairwise linearly independent pure states $\ket{\phi_1},\dots,\ket{\phi_N}$ with $r \ge N - 1$, $P(A,\boldsymbol{\phi}) = 0$ holds if and only if every single path amplitude $\prod_{k=1}^N A_{k,\sigma(k)}$ vanishes ($P_{\mathrm{dist}}(A) = 0$). Algebraically, the unique linear dependence isolates the one-dimensional sign sector of $S_k$ ($k \ge 3$), which is obstructed by the parity contradiction $(c')^3 = -(c')^3$. This proves Shchesnovich's conjecture unconditionally for all $N \le 3$ (pure and product-mixed states).
+
+\item \textbf{Complete all-$(N, r)$ refutation for every $N \ge 4$ and $2 \le r \le N - 2$ (Theorems~\ref{thm:refutation} and \ref{thm:collective}):} Both clauses of Shchesnovich's conjecture are false for every $N \ge 4$ and every $2 \le r \le N - 2$. At $N = 4, r = 2$, a three-beam-splitter interferometer $U_4(\alpha) \in \SO(4)$ projects the collision-free output onto a single tensor product of two polarization singlets $\ket{S}_{1,3} \otimes \ket{S}_{2,4}$ with scalar amplitude proportional to $\cos^2\alpha\,\det(\phi_1,\phi_3)\det(\phi_4,\phi_2) - \sin^2\alpha\,\det(\phi_4,\phi_3)\det(\phi_1,\phi_2)$. Choosing the Pythagorean angle $(\cos\alpha,\sin\alpha) = (4/5, 3/5)$ and integer-slope polarizations $(1,0)$, $(1,2)$, $(1,9)$, $(1,1)$ yields strictly partial pairwise indistinguishability ($0 < \lvert\braket{\phi_a}{\phi_b}\rvert^2 < 1$ for all six pairs), exact vanishing $P = 0$, $P_{\mathrm{dist}} = 337/2500 > 0$, exact quadratic fragility $P_4(\delta) = \delta^2 / [6250(\delta^2 + 18\delta + 82)] > 0$ for all $\delta \neq 0$, and an anti-HOM revival $P_4(\phi_4 = \phi_1) = 3969/256250 > 0$ when photons $1$ and $4$ are made identical. Composing $U_4(\alpha)$ with an irreducible Hessenberg Givens chain $W_{N-3}(\alpha) \in \SO(N-3)$ extends the refutation to connected square unitaries $U_N \in \SO(N)$ for all $N \ge 4$ and all $2 \le r \le N - 2$ with $P_{\mathrm{dist}}(U_N) = \frac{1}{4}(337/625)^{N-3}$. Furthermore, for every even $N = 2m \ge 4$, the permanent-determinant family $U_{2m}(W_m) \in \SO(2m)$ achieves $P = \frac{1}{2^m}\lvert\per(W_m \odot D)\rvert^2 = 0$ with $2^{m-1}$ nonzero canceling collective paths (and $3! = 6$ nonzero canceling paths for a fully dense rational circulant $W_3 \in \SO(3,\Q)$ at $N = 6$), demonstrating genuinely collective multi-photon suppression with no canceling proper subset.
+
+\item \textbf{Projective invariance, cross-ratio geometry, and mixed-state rigidity (Theorem~\ref{thm:rigidity}):} The zero locus is invariant under diagonal $\GL(r,\C)$ transformations on $\Hil_{\mathrm{int}}$, reducing on $U_4(\alpha)$ to the projective cross-ratio condition $\kappa(\phi_1,\phi_4;\phi_2,\phi_3) = \tan^2\alpha$ on $\C\mathbb{P}^1$; by the Pl\"ucker identity, a balanced $50:50$ first-layer beam splitter ($\alpha = \pi/4$) admits no pairwise-distinct zero. Finally, for product mixed states with pairwise-disjoint supports ($\supp(\rho_a) \cap \supp(\rho_b) = \{0\}$), any nontrivial zero at $N = 4$ forces all four states to be pure with $r = 2$, whereas for every $N \ge 5$ disjoint-support zeros exist with up to $N - 4$ strictly mixed states of arbitrary rank at least $2$.
+\end{enumerate}
+
+\section{Formal Setup and Output Probability Representation}
+
+Let $\Hil_{\mathrm{int}}$ be a separable complex Hilbert space encoding the internal degrees of freedom (such as polarization, frequency, or arrival time) of each photon, and let $U \in \Un(M)$ be the scattering unitary of an $M$-mode linear optical network. Let $\mathbf{n} = (n_1,\dots,n_M) \in \Z_{\ge 0}^M$ and $\mathbf{m} = (m_1,\dots,m_M) \in \Z_{\ge 0}^M$ be input and output mode occupation vectors with total photon number $\sum_{k=1}^M n_k = \sum_{l=1}^M m_l = N \ge 1$. Write $\vec{k} = (k_1,\dots,k_N)$ and $\vec{l} = (l_1,\dots,l_N)$ for the corresponding nondecreasing mode-index lists (in which mode $k$ appears $n_k$ times and mode $l$ appears $m_l$ times), and define the $N \times N$ effective transition matrix
+\begin{equation}
+\label{eq:A_def}
+A = U[\mathbf{m}\mid\mathbf{n}] \in \C^{N \times N}, \qquad A_{s,a} = U_{l_s, k_a} \quad (1 \le s, a \le N).
+\end{equation}
+Write $\mu(\mathbf{m}) = \prod_{l=1}^M m_l!$. When each input photon $a \in \{1,\dots,N\}$ enters mode $k_a$ in a normalized pure internal state $\ket{\phi_a} \in \Hil_{\mathrm{int}}$ (with Gram matrix $S_{ab} = \braket{\phi_a}{\phi_b}$), the unnormalized output state component in $\Hil_{\mathrm{int}}^{\otimes N}$ associated with output configuration $\mathbf{m}$ is
+\begin{equation}
+\label{eq:psi_out}
+\ket{\Psi(A, \boldsymbol{\phi})} := \sum_{\sigma \in S_N} a_\sigma(A)\, \ket{\phi_{\sigma(1)}} \otimes \ket{\phi_{\sigma(2)}} \otimes \cdots \otimes \ket{\phi_{\sigma(N)}}, \qquad a_\sigma(A) := \prod_{s=1}^N A_{s, \sigma(s)}.
+\end{equation}
+Because rows of $A$ corresponding to the same output mode $l$ are identical, $\ket{\Psi(A,\boldsymbol{\phi})}$ automatically lies in the partially symmetrized subspace $\bigotimes_{l=1}^M \operatorname{Sym}^{m_l}(\Hil_{\mathrm{int}}) \subseteq \Hil_{\mathrm{int}}^{\otimes N}$.
+
+For single-photon-per-input-mode inputs ($n_k \in \{0,1\}$ for all $k$), the exact output probability for ideal photon-number-resolving detectors is \cite{Shchesnovich2015,Tichy2015}
+\begin{equation}
+\label{eq:prob_pure}
+P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\phi}) = \frac{1}{\mu(\mathbf{m})} \bigl\|\ket{\Psi(A, \boldsymbol{\phi})}\bigr\|^2 = \frac{1}{\mu(\mathbf{m})} \sum_{\sigma, \tau \in S_N} a_\sigma(A)\,\overline{a_\tau(A)} \prod_{s=1}^N \braket{\phi_{\tau(s)}}{\phi_{\sigma(s)}}.
+\end{equation}
+For general input occupations with $n_k \ge 2$ photons injected in pure internal states in the same mode $k$, the unnormalized input state $\prod_{a=1}^N \hat{a}^\dagger_{k_a, \phi_a}\ket{\mathrm{vac}}$ has strictly positive squared norm $\mathcal{N}_{\mathrm{in}}(\mathbf{n},\boldsymbol{\phi}) = \prod_{k=1}^M \per(S^{(k)}) > 0$ (where $S^{(k)}$ is the Gram matrix of photons in mode $k$, whose permanent is strictly positive by Lemma~\ref{lem:sym_nonvanish} below), and
+\begin{equation}
+\label{eq:prob_general}
+P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\phi}) = \frac{1}{\mathcal{N}_{\mathrm{in}}(\mathbf{n},\boldsymbol{\phi})\,\mu(\mathbf{m})} \bigl\|\ket{\Psi(A, \boldsymbol{\phi})}\bigr\|^2.
+\end{equation}
+Consequently, for all input and output configurations $(\mathbf{n}, \mathbf{m})$,
+\begin{equation}
+\label{eq:zero_equiv}
+P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\phi}) = 0 \iff \ket{\Psi(A, \boldsymbol{\phi})} = 0 \in \Hil_{\mathrm{int}}^{\otimes N}.
+\end{equation}
+Writing $\mu(\mathbf{n}) := \prod_{k=1}^M n_k!$, for completely distinguishable photons ($\braket{\phi_a}{\phi_b} = \delta_{ab}$, whence $\mathcal{N}_{\mathrm{in}} = 1$) and completely indistinguishable photons ($\ket{\phi_a} = \ket{\phi}$ for all $a$, whence $\mathcal{N}_{\mathrm{in}} = \mu(\mathbf{n})$), equation~\eqref{eq:prob_general} specializes to
+\begin{equation}
+\label{eq:pdist_pindist}
+P_{\mathrm{dist}}(A) = \frac{1}{\mu(\mathbf{m})} \sum_{\sigma \in S_N} \lvert a_\sigma(A)\rvert^2 = \frac{1}{\mu(\mathbf{m})} \per\bigl(\lvert A \rvert^{\odot 2}\bigr), \qquad P_{\mathrm{indist}}(A) = \frac{1}{\mu(\mathbf{n})\,\mu(\mathbf{m})} \lvert\per(A)\rvert^2,
+\end{equation}
+where $\lvert A \rvert^{\odot 2}$ denotes the entrywise squared-modulus matrix $(\lvert A_{s,a}\rvert^2)$.
+
+For product mixed internal states $\boldsymbol{\rho} = (\rho_1,\dots,\rho_N)$ on $\Hil_{\mathrm{int}}$ with spectral decompositions $\rho_a = \sum_{\gamma} p_{a,\gamma}\ketbra{\phi_{a,\gamma}}{\phi_{a,\gamma}}$ ($p_{a,\gamma} > 0$, $\sum_\gamma p_{a,\gamma} = 1$), each photon $a$ enters mode $k_a$ in state $\ket{\phi_{a,\gamma_a}}$ independently with probability $p_{a,\gamma_a}$ (for single-photon-per-mode inputs $n_k \in \{0,1\}$, $\mathcal{N}_{\mathrm{in}} = 1$ and the input state is $\bigotimes_{a=1}^N \rho_a$; for bunched inputs $n_k \ge 2$, the input density operator is the convex mixture of the normalized pure Fock-internal states $\ket{\Phi_{\mathbf{n},\gamma}}$ with weights $\prod_{a=1}^N p_{a,\gamma_a}$). Linearity of quantum mechanics yields
+\begin{equation}
+\label{eq:prob_mixed}
+P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\rho}) = \sum_{\gamma_1,\dots,\gamma_N} \left(\prod_{a=1}^N p_{a,\gamma_a}\right) P\bigl(\mathbf{m}\mid\mathbf{n}; U, \ket{\phi_{1,\gamma_1}},\dots,\ket{\phi_{N,\gamma_N}}\bigr).
+\end{equation}
+Since each term in \eqref{eq:prob_mixed} is nonnegative and every weight $\prod_a p_{a,\gamma_a}$ is strictly positive, $P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\rho}) = 0$ if and only if $\ket{\Psi(A, \ket{\psi_1},\dots,\ket{\psi_N})} = 0$ for every tuple $(\ket{\psi_1},\dots,\ket{\psi_N}) \in \prod_{a=1}^N \supp(\rho_a)$, where $\supp(\rho_a) = (\ker\rho_a)^\perp$ denotes the support subspace of $\rho_a$ (by multilinearity of $\ket{\Psi(A,\cdot)}$).
+
+\section{Universal Necessary Condition and Positive Theorem for \texorpdfstring{$r \ge N - 1$}{r >= N - 1}}
+
+We first establish the universal necessary condition governing all vanishing output probabilities, regardless of $N$, $M$, $r$, bunching, or mixedness.
+
+\begin{lemma}[Nonvanishing symmetric evaluation]
+\label{lem:sym_nonvanish}
+Let $\ket{\phi_1},\dots,\ket{\phi_N} \in \Hil_{\mathrm{int}}$ be any $N$ nonzero vectors spanning a subspace $V$ of dimension $r \ge 1$. Then there exists a vector $\ket{v} \in V$ such that $\braket{v}{\phi_a} \neq 0$ for all $a \in \{1,\dots,N\}$. Equivalently, the Gram matrix $S_{ab} = \braket{\phi_a}{\phi_b}$ satisfies $\per(S) > 0$.
+\end{lemma}
+
+\begin{proof}
+Choose an orthonormal basis $\{\ket{e_1},\dots,\ket{e_r}\}$ of $V$ and write $\ket{\phi_a} = \sum_{j=1}^r \phi_{a,j}\ket{e_j}$. For $t \in \R$, define $\ket{v(t)} := \sum_{j=1}^r t^{j-1}\ket{e_j}$. For each $a \in \{1,\dots,N\}$, the function $f_a(t) := \braket{v(t)}{\phi_a} = \sum_{j=1}^r \phi_{a,j} t^{j-1}$ is a nonzero polynomial of degree at most $r - 1$, hence has at most $r - 1$ real roots. Therefore $\prod_{a=1}^N f_a(t)$ has at most $N(r - 1)$ roots, so among the integers $t \in \{0, 1, \dots, N(r - 1)\}$ at least one satisfies $\braket{v(t)}{\phi_a} \neq 0$ for all $a$. Moreover, letting $\Pi_{\mathrm{sym}} = \frac{1}{N!}\sum_{\pi \in S_N} P_\pi$ on $V^{\otimes N}$, we have $\bra{v(t)^{\otimes N}}\Pi_{\mathrm{sym}}(\ket{\phi_1}\otimes\cdots\otimes\ket{\phi_N}) = \prod_{a=1}^N \braket{v(t)}{\phi_a} \neq 0$, hence $\frac{1}{N!}\per(S) = \|\Pi_{\mathrm{sym}}(\ket{\phi_1}\otimes\cdots\otimes\ket{\phi_N})\|^2 > 0$.
+\end{proof}
+
+\begin{theorem}[Universal necessary condition]
+\label{thm:necessary}
+For every $N \ge 1$, every $N \times N$ transition matrix $A = U[\mathbf{m}\mid\mathbf{n}] \in \C^{N \times N}$, and arbitrary pure or product-mixed internal states $\boldsymbol{\rho} = (\rho_1,\dots,\rho_N)$ on $\Hil_{\mathrm{int}}$,
+\begin{equation}
+P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\rho}) = 0 \implies \per(A) = 0 \quad \bigl(\text{i.e., } P_{\mathrm{indist}}(A) = 0\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Pick any unit vectors $\ket{\phi_a} \in \supp(\rho_a)$ for $a = 1,\dots,N$. By \eqref{eq:zero_equiv} and \eqref{eq:prob_mixed}, $P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\rho}) = 0$ implies $\ket{\Psi(A,\boldsymbol{\phi})} = 0$. Choose $\ket{v} \in \Hil_{\mathrm{int}}$ via Lemma~\ref{lem:sym_nonvanish} so that $\braket{v}{\phi_a} \neq 0$ for all $a$. Taking the inner product with $\ket{v}^{\otimes N}$ gives
+\begin{equation}
+0 = \braket{v^{\otimes N}}{\Psi(A,\boldsymbol{\phi})} = \sum_{\sigma \in S_N} a_\sigma(A) \prod_{s=1}^N \braket{v}{\phi_{\sigma(s)}} = \per(A) \prod_{a=1}^N \braket{v}{\phi_a}.
+\end{equation}
+Since $\prod_{a=1}^N \braket{v}{\phi_a} \neq 0$, it follows that $\per(A) = 0$.
+\end{proof}
+
+We now prove that Shchesnovich's conjecture holds unconditionally across the entire codimension-zero and codimension-one regime $r \ge N - 1$, closing all cases $N \le 3$ without any auxiliary assumptions.
+
+\begin{theorem}[Positive regime $r \ge N - 1$ and unconditional proof for all $N \le 3$]
+\label{thm:positive}
+Let $N \ge 2$, let $A \in \C^{N \times N}$ be an arbitrary complex matrix, and let $\ket{\phi_1},\dots,\ket{\phi_N} \in \Hil_{\mathrm{int}}$ be nonzero vectors that are pairwise linearly independent ($\lvert\braket{\phi_a}{\phi_b}\rvert < \|\phi_a\|\|\phi_b\|$ for all $a \neq b$) and satisfy $r := \dim\spn\{\ket{\phi_1},\dots,\ket{\phi_N}\} \ge N - 1$. Then
+\begin{equation}
+\ket{\Psi(A, \boldsymbol{\phi})} = 0 \iff a_\sigma(A) = 0 \text{ for all } \sigma \in S_N \iff P_{\mathrm{dist}}(A) = 0.
+\end{equation}
+In particular:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item Shchesnovich's zero-output-probability conjecture holds unconditionally for all $N \le 3$, all linear optical networks $U \in \Un(M)$ (with arbitrary zero entries), all input and output configurations $(\mathbf{n}, \mathbf{m})$ (collision-free or bunched), and all pure or product-mixed internal states $\boldsymbol{\rho} = (\rho_1,\dots,\rho_N)$.
+\item For general $N \ge 2$ and product mixed states $\boldsymbol{\rho} = (\rho_1,\dots,\rho_N)$, if $\prod_{a=1}^N \supp(\rho_a)$ contains at least one pairwise linearly independent tuple whose span has dimension at least $N - 1$, then $P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\rho}) = 0 \iff P_{\mathrm{dist}}(A) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The reverse implication $a_\sigma(A) = 0\ \forall\sigma \Rightarrow \ket{\Psi(A,\boldsymbol{\phi})} = 0$ is immediate. Suppose $\ket{\Psi(A,\boldsymbol{\phi})} = 0$.
+
+\emph{Case 1: $r = N$.} The vectors $\ket{\phi_1},\dots,\ket{\phi_N}$ are linearly independent, so the $N!$ tensors $\ket{\phi_{\sigma(1)}}\otimes\cdots\otimes\ket{\phi_{\sigma(N)}}$ ($\sigma \in S_N$) are linearly independent in $\Hil_{\mathrm{int}}^{\otimes N}$. Hence $a_\sigma(A) = 0$ for all $\sigma \in S_N$.
+
+\emph{Case 2: $r = N - 1$.} The linear map $\C^N \to V = \spn\{\ket{\phi_1},\dots,\ket{\phi_N}\}$, $e_a \mapsto \ket{\phi_a}$, has a one-dimensional kernel spanned by a nonzero vector $(c_1,\dots,c_N) \in \C^N$ with $\sum_{a=1}^N c_a \ket{\phi_a} = 0$. Let $S := \{a \in \{1,\dots,N\} : c_a \neq 0\}$ and $k := \lvert S \rvert$. Because every $\ket{\phi_a} \neq 0$ we have $k \ge 2$, and because the vectors are pairwise linearly independent we cannot have $k = 2$; thus $3 \le k \le N$.
+
+Permuting columns of $A$ (which preserves both $\ket{\Psi(A,\boldsymbol{\phi})} = 0$ and the multiset $\{a_\sigma(A)\}_{\sigma \in S_N}$), we may assume $S = \{1,\dots,k\}$. Then the set $\mathcal{E} := \{\ket{e_j} := \ket{\phi_j} : j \in \{1,\dots,N\} \setminus \{k\}\}$ is a basis of $V$, and
+\begin{equation}
+\ket{\phi_k} = \sum_{j=1}^{k-1} \beta_j \ket{e_j}, \qquad \beta_j := -c_j / c_k \neq 0 \quad (1 \le j \le k - 1).
+\end{equation}
+Fix any injection $\tau : \{k+1,\dots,N\} \hookrightarrow \{1,\dots,N\}$, and let $R := \{1,\dots,N\} \setminus \tau(\{k+1,\dots,N\})$ ($\lvert R \rvert = k$). Every tensor basis vector of $V^{\otimes N}$ (built from $\mathcal{E}$) in which $\ket{e_a}$ appears at tensor slot $\tau(a)$ for every $a \in \{k+1,\dots,N\}$ and the remaining $k$ slots in $R$ hold vectors from $\{\ket{e_1},\dots,\ket{e_{k-1}}\}$ receives contributions solely from permutations $\sigma \in S_N$ with $\sigma(\tau(a)) = a$ for all $a > k$. Factoring out $\gamma_\tau := \prod_{a=k+1}^N A_{\tau(a), a}$, we see that if $\gamma_\tau = 0$ then $a_\sigma(A) = 0$ for all such $\sigma$. If $\gamma_\tau \neq 0$, then the $k \times k$ submatrix $B := A[R \mid \{1,\dots,k\}]$ must satisfy
+\begin{equation}
+\label{eq:codim1_sub}
+\sum_{\pi \in S_k} b_\pi\, \ket{\phi_{\pi(1)}} \otimes \cdots \otimes \ket{\phi_{\pi(k)}} = 0, \qquad b_\pi := \prod_{s=1}^k B_{s, \pi(s)}.
+\end{equation}
+Now expand \eqref{eq:codim1_sub} in the tensor basis of $\spn\{\ket{e_1},\dots,\ket{e_{k-1}}\}^{\otimes k}$. Fix any permutation $\pi \in S_k$ and any index $j \in \{1,\dots,k-1\}$. Consider the basis tensor obtained from $\ket{\phi_{\pi(1)}}\otimes\cdots\otimes\ket{\phi_{\pi(k)}}$ by replacing the single occurrence of $\ket{\phi_k}$ (at position $p := \pi^{-1}(k)$) with $\ket{e_j}$. In this basis tensor, $\ket{e_j}$ appears twice (at positions $p$ and $q := \pi^{-1}(j)$) and every other $\ket{e_i}$ ($i \in \{1,\dots,k-1\}\setminus\{j\}$) appears once. Exactly two permutations in $S_k$ contribute to this basis tensor: $\pi$ itself (placing photon $k$ at $p$ and photon $j$ at $q$) and $\pi \circ (j, k)$ (placing photon $j$ at $p$ and photon $k$ at $q$), each weighted by $\beta_j$. Since $\beta_j \neq 0$, vanishing of this coordinate gives
+\begin{equation}
+\label{eq:transposition_flip}
+b_{\pi \circ (j, k)} = -b_\pi \qquad \forall \pi \in S_k, \ \forall j \in \{1,\dots,k-1\}.
+\end{equation}
+Because the $k - 1$ transpositions $\{(1, k), \dots, (k-1, k)\}$ generate $S_k$, equation~\eqref{eq:transposition_flip} forces
+\begin{equation}
+b_\pi = \sgn(\pi) \cdot C \qquad \forall \pi \in S_k,
+\end{equation}
+where $C := b_{\mathrm{id}} \in \C$. Suppose for contradiction that $C \neq 0$. Then $b_{\mathrm{id}} = \prod_{s=1}^k B_{s,s} = C \neq 0$, so $B_{s,s} \neq 0$ for all $s \in \{1,\dots,k\}$. Restricting to permutations $\pi \in S_3 \times \{\mathrm{id}_{k-3}\} \subseteq S_k$ (valid since $k \ge 3$) and setting $C' := C / \prod_{s=4}^k B_{s,s} \neq 0$, the upper-left $3 \times 3$ submatrix $B^{(3)}$ of $B$ satisfies $\prod_{s=1}^3 B_{s,\tau(s)} = \sgn(\tau)\,C'$ for all $\tau \in S_3$. Multiplying over the three even permutations and over the three odd permutations in $S_3$ yields
+\begin{equation}
+(C')^3 = \prod_{s=1}^3 \prod_{t=1}^3 B_{s,t} = (-C')^3 = -(C')^3,
+\end{equation}
+hence $2(C')^3 = 0$, contradicting $C' \neq 0$. Therefore $C = 0$, so $b_\pi = 0$ for all $\pi \in S_k$. Varying over all injections $\tau$ shows $a_\sigma(A) = 0$ for every $\sigma \in S_N$.
+
+Part (ii) follows directly from \eqref{eq:prob_mixed} and the main assertion. For (i), let $N \in \{2, 3\}$ and let $\rho_1,\dots,\rho_N$ be arbitrary (pure or mixed) product states with $P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\rho}) = 0$; set $W_a := \supp(\rho_a)$. If $\prod_{a=1}^N W_a$ contains a pairwise linearly independent tuple, then that tuple automatically has span dimension $r \ge 2 \ge N - 1$, so part~(ii) forces $P_{\mathrm{dist}}(A) = 0$, trivially satisfying both clauses of Shchesnovich's conjecture. Otherwise, no pairwise linearly independent tuple exists in $\prod_{a=1}^N W_a$. For $N = 2$ this forces $W_1 = W_2 = \C\ket{\phi}$, so both photons are pure and completely indistinguishable. For $N = 3$, either $W_1 = W_2 = W_3 = \C\ket{\phi}$ (all three photons are pure and completely indistinguishable, so $P = 0 \iff \per(A) = 0$), or else there exist non-collinear vectors $\psi_a \in W_a$ and $\psi_b \in W_b$ (without loss of generality, $\psi_1 \in W_1$ and $\psi_2 \in W_2$). Then every nonzero vector $\psi_3 \in W_3$ must be collinear with either $\psi_1$ or $\psi_2$; since a complex vector subspace cannot be a union of two proper subspaces, $W_3$ equals either $\C\psi_1$ or $\C\psi_2$ (without loss of generality, $W_3 = \C\psi_1$). Repeating the argument for any $\tilde{\psi}_1 \in W_1 \setminus \C\psi_2$ forces $W_1 = W_3 = \C\psi_1$. Thus photons $1$ and $3$ are pure and completely indistinguishable ($\rho_1 = \rho_3 = \ketbra{\psi_1}{\psi_1}$), while $\rho_2$ is supported outside $\C\psi_1$. Picking any $\psi_2 \in W_2 \setminus \C\psi_1$ and expanding $\ket{\Psi(A, (\psi_1,\psi_2,\psi_1))} = 0$ in the basis $\{\psi_1, \psi_2\}^{\otimes 3}$ gives three linearly independent tensor coordinates:
+\begin{equation}
+A_{s,2}\,\per\bigl(A[\{1,2,3\}\setminus\{s\}\mid\{1,3\}]\bigr) = 0 \qquad (s = 1, 2, 3).
+\end{equation}
+On every output slot $s$ with $A_{s,2} \neq 0$, the completely indistinguishable pair $\{1, 3\}$ cancels identically ($\per(A[\{1,2,3\}\setminus\{s\}\mid\{1,3\}]) = 0$), and this condition is completely independent of $\rho_2$, so $P(\mathbf{m}\mid\mathbf{n}; U, (\ketbra{\psi_1}{\psi_1}, \rho_2', \ketbra{\psi_1}{\psi_1})) = 0$ for every state $\rho_2'$. This proves Shchesnovich's conjecture unconditionally for all $N \le 3$.
+\end{proof}
+
+\begin{remark}[Schur-Weyl interpretation]
+Under the commuting actions of $S_N$ and $\GL(r,\C)$, the tensor space decomposes as $\Hil_{\mathrm{int}}^{\otimes N} \cong \bigoplus_{\lambda \vdash N,\, \ell(\lambda) \le r} \mathcal{S}^\lambda \otimes \mathbb{S}_\lambda(\C^r)$. For $r = N - 1$, the only Young diagram absent from $\Hil_{\mathrm{int}}^{\otimes N}$ is the single column $\lambda = (1^N)$, corresponding to the one-dimensional sign representation of $S_N$. Theorem~\ref{thm:positive} reflects the algebraic impossibility of realizing a nonzero sign-sector vector $b_\pi = \sgn(\pi) C$ as the entrywise permutation-product vector of a $k \times k$ matrix for $k \ge 3$. Once $r \le N - 2$ (beginning at $N = 4, r = 2$), higher hook representations such as $\lambda = (2, 1^{N-2})$ enter the kernel of the tensor evaluation map, unlocking nontrivial zeros.
+\end{remark}
+
+\section{Complete All-\texorpdfstring{$(N, r)$}{(N, r)} Refutation for \texorpdfstring{$N \ge 4$}{N >= 4} and \texorpdfstring{$2 \le r \le N - 2$}{2 <= r <= N - 2}}
+
+We now prove that the boundary $r = N - 1$ of Theorem~\ref{thm:positive} is sharp in every dimension: both clauses of Shchesnovich's conjecture fail for every $(N, r)$ with $N \ge 4$ and $2 \le r \le N - 2$.
+
+\subsection{Family I: Three-Beam-Splitter \texorpdfstring{$\SO(4)$}{SO(4)} Interferometer and Cross-Ratio Law}
+
+For any angle $\alpha \in \R$ (with $c = \cos\alpha$, $s = \sin\alpha$), define the $4 \times 4$ real matrix
+\begin{equation}
+\label{eq:U4_def}
+U_4(\alpha) := \frac{1}{\sqrt{2}}
+\begin{pmatrix}
+c & 0 & -1 & -s \\
+s & 1 & 0 & c \\
+-c & 0 & -1 & s \\
+-s & 1 & 0 & -c
+\end{pmatrix} \in \SO(4).
+\end{equation}
+Physically, $U_4(\alpha)$ is realized by three two-mode beam splitters with zero ancilla modes: a first-layer beam splitter $B(\alpha) = \bigl(\begin{smallmatrix} c & -s \\ s & c \end{smallmatrix}\bigr)$ mixing input modes $(1, 4)$ into intermediate modes $(1', 4')$, followed by two balanced $50:50$ beam splitters mixing $(1', 3) \to (1, 3)$ and $(4', 2) \to (2, 4)$.
+
+\begin{proposition}[Exact output state of $U_4(\alpha)$]
+\label{prop:U4_exact}
+For every $\alpha \in \R$ and any four unit vectors $\ket{\phi_1},\ket{\phi_2},\ket{\phi_3},\ket{\phi_4} \in \C^2$, writing $\det(u, v) := u_0 v_1 - u_1 v_0$ and $\ket{S} := \frac{1}{\sqrt{2}}(\ket{01} - \ket{10}) \in \C^2 \otimes \C^2$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item $U_4(\alpha) \in \SO(4)$, $\per(U_4(\alpha)) = 0$, and $P_{\mathrm{dist}}(U_4(\alpha)) = \frac{1}{4}(\cos^4\alpha + \sin^4\alpha) \ge \frac{1}{8}$.
+\item The collision-free output vector $\ket{\Psi(U_4(\alpha), \boldsymbol{\phi})} \in (\C^2)^{\otimes 4}$ equals
+\begin{equation}
+\label{eq:U4_state}
+\begin{aligned}
+\ket{\Psi(U_4(\alpha), \boldsymbol{\phi})} &= -\frac{1}{2}\Bigl[\cos^2\alpha\,\det(\phi_1,\phi_3)\det(\phi_4,\phi_2) \\
+&\qquad\quad - \sin^2\alpha\,\det(\phi_4,\phi_3)\det(\phi_1,\phi_2)\Bigr]\ket{S}_{1,3}\otimes\ket{S}_{2,4},
+\end{aligned}
+\end{equation}
+where $\ket{S}_{1,3}\otimes\ket{S}_{2,4}$ denotes the product of singlets on output mode pairs $(1, 3)$ and $(2, 4)$. Consequently,
+\begin{equation}
+\label{eq:U4_prob}
+P\bigl(\mathbf{1}\mid\mathbf{1}; U_4(\alpha), \boldsymbol{\phi}\bigr) = \frac{1}{4}\Bigl\lvert \cos^2\alpha\,\det(\phi_1,\phi_3)\det(\phi_4,\phi_2) - \sin^2\alpha\,\det(\phi_4,\phi_3)\det(\phi_1,\phi_2) \Bigr\rvert^2.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Direct multiplication confirms $U_4(\alpha)^T U_4(\alpha) = I_4$ and $\det U_4(\alpha) = 1$. Only $8$ of the $24$ permutations in $S_4$ have nonzero amplitude in $U_4(\alpha)$: choosing $(1\to 1', 4\to 4')$ (amplitude $c^2$) or $(1\to 4', 4\to 1')$ (amplitude $-s^2$) in Layer~1, followed by the two routing permutations in each output $50:50$ beam splitter. On a balanced output beam splitter with matrix $\frac{1}{\sqrt{2}}\bigl(\begin{smallmatrix} 1 & -1 \\ -1 & -1 \end{smallmatrix}\bigr)$ (or $\frac{1}{\sqrt{2}}\bigl(\begin{smallmatrix} 1 & 1 \\ -1 & 1 \end{smallmatrix}\bigr)$), the two-photon coincidence amplitude for inputs $\ket{u}, \ket{v} \in \C^2$ is $\frac{1}{2}(\ket{v}\ket{u} - \ket{u}\ket{v}) = -\frac{1}{\sqrt{2}}\det(u, v)\ket{S}$ on $(1, 3)$ and $+\frac{1}{\sqrt{2}}\det(u, v)\ket{S}$ on $(2, 4)$. Multiplying the two layers yields \eqref{eq:U4_state} and \eqref{eq:U4_prob}. Summing the $8$ amplitudes gives $\per(U_4(\alpha)) = 0$, while summing their squared moduli gives $4 \cdot (c^2/4)^2 + 4 \cdot (s^2/4)^2 = \frac{1}{4}(c^4 + s^4)$. All identities are also mechanized over $\Z$ in \texttt{lean/ShchesnovichZeroProb.lean} (Theorems~\texttt{u4\_orthogonality\_all\_cs}, \texttt{u4\_permanent\_and\_pdist\_all\_cs}, and \texttt{u4\_output\_exact\_all\_states}).
+\end{proof}
+
+\subsection{Family II: Connected Irreducible \texorpdfstring{$\SO(N)$}{SO(N)} Interferometers for All \texorpdfstring{$N \ge 4$}{N >= 4} and \texorpdfstring{$2 \le r \le N - 2$}{2 <= r <= N - 2}}
+
+To extend $U_4(\alpha)$ to every $N \ge 4$ and every $2 \le r \le N - 2$ without decoupled spectator blocks, define for any $m \ge 1$ and $(c, s) = (4/5, 3/5)$ the $m$-mode connected Hessenberg Givens chain $W_m \in \SO(m, \Q)$ by $W_1 := (1)$ and
+\begin{equation}
+\label{eq:Wm_def}
+W_m := G_{1,2}(\alpha)\,G_{2,3}(\alpha)\cdots G_{m-1,m}(\alpha) \in \SO(m, \Q) \qquad (m \ge 2),
+\end{equation}
+where $G_{k,k+1}(\alpha)$ acts as $\bigl(\begin{smallmatrix} c & -s \\ s & c \end{smallmatrix}\bigr)$ on modes $(k, k+1)$ and as the identity on all other modes.
+
+\begin{lemma}[Exact Hessenberg permanent identities]
+\label{lem:hessenberg}
+For every $m \ge 1$ and any real $(c, s)$ with $c^2 + s^2 = 1$, the Givens chain $W_m \in \SO(m)$ satisfies
+\begin{equation}
+\label{eq:Wm_per}
+\per(W_m) = (c^2 - s^2)^{m-1}, \qquad \per\bigl(\lvert W_m \rvert^{\odot 2}\bigr) = (c^4 + s^4)^{m-1}.
+\end{equation}
+In particular, for $(c, s) = (4/5, 3/5)$ we have $\per(W_m) = (7/25)^{m-1} > 0$ and $\per(\lvert W_m \rvert^{\odot 2}) = (337/625)^{m-1} > 0$.
+\end{lemma}
+
+\begin{proof}
+The base case $m = 1$ holds trivially. For $m \ge 2$, note $W_m = (W_{m-1} \oplus 1)\,G_{m-1,m}(\alpha)$, so row $m$ of $W_m$ has only two nonzero entries: $(W_m)_{m, m-1} = s$ and $(W_m)_{m, m} = c$. Deleting row $m$ and column $m$ leaves $W_{m-1}$ with its last column multiplied by $c$, while deleting row $m$ and column $m - 1$ leaves $W_{m-1}$ with its last column multiplied by $-s$. Laplace expansion of the permanent along row $m$ yields $\per(W_m) = c \cdot c\,\per(W_{m-1}) + s \cdot (-s)\,\per(W_{m-1}) = (c^2 - s^2)\per(W_{m-1})$, and applying the same expansion to $\lvert W_m \rvert^{\odot 2}$ yields $\per(\lvert W_m \rvert^{\odot 2}) = (c^4 + s^4)\per(\lvert W_{m-1}\rvert^{\odot 2})$. Induction gives \eqref{eq:Wm_per}.
+\end{proof}
+
+For every $N \ge 4$, define the connected, irreducible special-orthogonal interferometer $U_N \in \SO(N)$ by
+\begin{equation}
+\label{eq:UN_def}
+U_N := \bigl(W_{N-3}^{(1,5,\dots,N)}\bigr)\bigl(U_4(\alpha) \oplus I_{N-4}\bigr) \in \SO(N), \qquad (c, s) = \Bigl(\frac{4}{5}, \frac{3}{5}\Bigr),
+\end{equation}
+where $W_{N-3}^{(1,5,\dots,N)}$ acts as $W_{N-3}$ on the $(N - 3)$-mode subset $\{1, 5, 6, \dots, N\}$ and as the identity on modes $\{2, 3, 4\}$. Because $U_4(\alpha)$ couples modes $\{1,2,3,4\}$ and $W_{N-3}$ forms a connected chain on $\{1,5,\dots,N\}$ sharing mode $1$, the bipartite support graph of $U_N$ is connected (irreducible) for every $N \ge 4$.
+
+\begin{theorem}[Complete all-$(N, r)$ refutation of Shchesnovich's conjecture]
+\label{thm:refutation}
+For every integer $N \ge 4$ and every integer $2 \le r \le N - 2$, let $U_N \in \SO(N)$ be defined by \eqref{eq:UN_def}. Choose the $N$ normalized pure internal states $\ket{\phi_a} = v_a / \|v_a\| \in \C^r$ from the unnormalized real vectors
+\begin{align}
+v_1 &= e_1, \qquad v_2 = e_1 + 2 e_2, \qquad v_3(\delta) = e_1 + (9 + \delta)e_2, \qquad v_4 = e_1 + e_2, \label{eq:v14} \\
+v_a &= e_1 + (a - 2)e_2 + e_{\min(a-2, r)} \qquad (5 \le a \le N), \label{eq:v5N}
+\end{align}
+where $\{e_1,\dots,e_r\}$ is the standard orthonormal basis of $\C^r$ and $\delta \in \R$. Then at $\delta = 0$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \textbf{Span dimension and strict partial indistinguishability:} $\dim\spn\{\ket{\phi_1},\dots,\ket{\phi_N}\} = r$, and every pair satisfies $0 < \lvert\braket{\phi_a}{\phi_b}\rvert < 1$ for all $1 \le a < b \le N$ (no identical pair and no orthogonal pair).
+\item \textbf{Exact zero probability:} $P(\mathbf{1}\mid\mathbf{1}; U_N, \boldsymbol{\phi}(0)) = 0$.
+\item \textbf{Strictly positive distinguishable probability:}
+\begin{equation}
+P_{\mathrm{dist}}(U_N) = \frac{1}{4}\left(\frac{337}{625}\right)^{N-3} > 0, \qquad P_{\mathrm{indist}}(U_N) = 0.
+\end{equation}
+\item \textbf{Strict fragility under partial-distinguishability perturbation:} For every $\delta \in \R \setminus \{0\}$, $P(\mathbf{1}\mid\mathbf{1}; U_N, \boldsymbol{\phi}(\delta)) > 0$. Explicitly,
+\begin{equation}
+\label{eq:P4_P5_pert}
+P_4(\delta) = \frac{\delta^2}{6250\,(\delta^2 + 18\delta + 82)}, \qquad
+P_5(\delta) = \frac{2267\,\delta^2}{42968750\,(\delta^2 + 18\delta + 82)} \quad (r = 3).
+\end{equation}
+\item \textbf{Anti-HOM restoration:} At $N = 4$, forcing photons $1$ and $4$ to become completely indistinguishable ($v_4 \mapsto v_1 = e_1$) destroys the zero and yields $P(\mathbf{1}\mid\mathbf{1}; U_4, (\phi_1,\phi_2,\phi_3(0),\phi_1)) = \frac{3969}{256250} \approx 0.015489 > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), $\{v_1, v_4\}$ spans $\spn\{e_1, e_2\}$, and as $a$ runs over $5,\dots,N$ the index $\min(a - 2, r)$ covers $\{3, \dots, r\}$ (since $r \le N - 2$), so $\spn\{v_1,\dots,v_N\} = \C^r$. All coordinates of every $v_a$ are nonnegative with first coordinate equal to $1$, so $\braket{v_a}{v_b} \ge 1 > 0$ for all $a, b$. Moreover, the slopes $(v_a)_2/(v_a)_1$ are $0, 2, 9, 1$ for $a = 1,2,3,4$ (all distinct, with $(v_a)_j = 0$ for $j \ge 3$), whereas for $a \ge 5$ we have $(v_a)_{\min(a-2,r)} = 1 > 0$ and strictly increasing second coordinates $a - 2 \ge 3$; thus no two vectors $v_a, v_b$ ($a < b$) are collinear, proving $0 < \lvert\braket{\phi_a}{\phi_b}\rvert < 1$ for all $1 \le a < b \le N$.
+
+For (b), (c), and (d), we use exact photon-number conservation across the two stages of $U_N$. Stage~1 applies $U_4(\alpha)$ to modes $\{1,2,3,4\}$ (carrying $4$ photons) and the identity to modes $\{5,\dots,N\}$ (carrying $1$ photon each). Stage~2 applies $W_{N-3}$ to $\{1', 5, \dots, N\}$ while leaving modes $\{2, 3, 4\}$ untouched. To observe the collision-free output $(1, 1, \dots, 1)$ across all $N$ outputs, modes $\{2, 3, 4\}$ must each receive exactly $1$ photon from Stage~1; since $U_4(\alpha)$ conserves the $4$ photons in $\{1,2,3,4\}$, intermediate mode $1'$ must receive exactly $4 - 3 = 1$ photon. Hence Stage~1 must output the exact collision-free configuration $(1, 1, 1, 1)$ on $\{1', 2, 3, 4\}$, and Stage~2 must map the collision-free input $(1, 1, \dots, 1)$ on $\{1', 5, \dots, N\}$ to $(1, 1, \dots, 1)$.
+
+By Proposition~\ref{prop:U4_exact}(ii), the Stage~1 output on $\{1', 2, 3, 4\}$ is
+\begin{equation}
+\ket{\Psi_{\mathrm{stage\,1}}(\delta)} = \mathcal{A}(\delta)\, \ket{S}_{1', 3} \otimes \ket{S}_{2, 4},
+\end{equation}
+where for $(c, s) = (4/5, 3/5)$ and \eqref{eq:v14} we compute
+\begin{align}
+c^2 \det(v_1, v_3(\delta))\det(v_4, v_2) - s^2 \det(v_4, v_3(\delta))\det(v_1, v_2)
+&= \frac{16}{25}(9 + \delta)(1) - \frac{9}{25}(8 + \delta)(2) = -\frac{2\delta}{25}. \label{eq:amp_delta}
+\end{align}
+Normalizing by $\|v_1\|\|v_2\|\|v_3(\delta)\|\|v_4\| = \sqrt{1 \cdot 5 \cdot (82 + 18\delta + \delta^2) \cdot 2}$ gives $\lvert\mathcal{A}(\delta)\rvert^2 = P_4(\delta) = \frac{\delta^2}{6250(\delta^2 + 18\delta + 82)}$, which vanishes identically at $\delta = 0$ and is strictly positive for every $\delta \neq 0$. At $\delta = 0$, $\ket{\Psi_{\mathrm{stage\,1}}(0)} = 0$, proving (b).
+
+For Stage~2 when $N \ge 5$, expanding $\ket{S}_{1', 3} = \frac{1}{\sqrt{2}}(\ket{e_1}_{1'}\ket{e_2}_3 - \ket{e_2}_{1'}\ket{e_1}_3)$ shows that the two branches $\ket{e_1}_{1'}$ and $\ket{e_2}_{1'}$ entering $W_{N-3}$ are paired with orthogonal states $\ket{e_2}_3$ and $-\ket{e_1}_3$ on the untouched output mode $3$, so they do not interfere. Therefore
+\begin{equation}
+\label{eq:PN_factor}
+\begin{aligned}
+P\bigl(\mathbf{1}\mid\mathbf{1}; U_N, \boldsymbol{\phi}(\delta)\bigr) &= \frac{1}{2} P_4(\delta)\Bigl[P\bigl(\mathbf{1}\mid\mathbf{1}; W_{N-3}, (\ket{e_1}, \ket{\phi_5},\dots,\ket{\phi_N})\bigr) \\
+&\qquad\qquad\quad + P\bigl(\mathbf{1}\mid\mathbf{1}; W_{N-3}, (\ket{e_2}, \ket{\phi_5},\dots,\ket{\phi_N})\bigr)\Bigr].
+\end{aligned}
+\end{equation}
+By Lemma~\ref{lem:hessenberg}, $\per(W_{N-3}) = (7/25)^{N-4} > 0$. Applying Theorem~\ref{thm:necessary} to $W_{N-3}$ guarantees that both probabilities inside the bracket of \eqref{eq:PN_factor} are strictly positive for every choice of $\ket{\phi_5},\dots,\ket{\phi_N}$. Hence $P(\mathbf{1}\mid\mathbf{1}; U_N, \boldsymbol{\phi}(\delta)) > 0$ for all $\delta \neq 0$. At $N = 5, r = 3$, $W_2 = \bigl(\begin{smallmatrix} c & -s \\ s & c \end{smallmatrix}\bigr)$ satisfies $P(\mathbf{1}\mid\mathbf{1}; W_2, (\ket{e_j}, \ket{\phi_5})) = c^4 + s^4 - 2c^2 s^2 \lvert\braket{e_j}{\phi_5}\rvert^2$, and since $v_5 = (1, 3, 1)$ has $\lvert\braket{e_1}{\phi_5}\rvert^2 = 1/11$ and $\lvert\braket{e_2}{\phi_5}\rvert^2 = 9/11$, the average inside \eqref{eq:PN_factor} equals $\frac{337}{625} - \frac{144}{625}\cdot\frac{10}{22} = \frac{2267}{6875}$, giving the exact $P_5(\delta)$ formula in \eqref{eq:P4_P5_pert}.
+
+For (c), because the intermediate occupation $(1', 2, 3, 4, 5, \dots, N) = (1, 1, \dots, 1)$ is uniquely forced, distinguishable transition probabilities multiply across stages, yielding $P_{\mathrm{dist}}(U_N) = P_{\mathrm{dist}}(U_4)\,\per(\lvert W_{N-3}\rvert^{\odot 2}) = \frac{1}{4}(337/625)^{N-3}$ by Proposition~\ref{prop:U4_exact}(i) and Lemma~\ref{lem:hessenberg}; meanwhile $\per(U_N) = 0$ by Theorem~\ref{thm:necessary}. For (e), setting $v_4 = v_1 = e_1$ in Proposition~\ref{prop:U4_exact}(ii) gives unnormalized amplitude $\frac{16}{25}(9)(2) - \frac{9}{25}(9)(2) = \frac{126}{25}$, whose normalized probability is $\frac{1}{4}(126/25)^2 / (1 \cdot 5 \cdot 82 \cdot 1) = \frac{3969}{256250}$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig2_fragility_and_antihom.pdf}
+\caption{(a) Exact collision-free output probability $P_4(\delta)$ on $U_4$ and $P_5(\delta)$ on $U_5$ ($r = 3$) computed in 50-digit arithmetic as a function of the partial-distinguishability perturbation $\delta > 0$, illustrating exact vanishing at $\delta = 0$ and immediate quadratic revival $P(\delta) \propto \delta^2 > 0$, compared against the anti-HOM revival $P_4(\phi_4 = \phi_1) = 3969/256250$ and the distinguishable probability $P_{\mathrm{dist}}(U_4) = 337/2500$. (b) The six strictly nonzero collective permutation terms $T_\sigma$ of $W_3 \odot D$ for the $N = 6$ circulant interferometer $U_6(W_3)$ (Theorem~\ref{thm:collective}), canceling identically to zero with no canceling proper subset.}
+\label{fig:fragility}
+\end{figure}
+
+\subsection{Family III: Genuinely Collective \texorpdfstring{$2m$}{2m}-Photon Cancellation for All Even \texorpdfstring{$N = 2m \ge 4$}{N = 2m >= 4}}
+
+In Family~II, modes $\{1,2,3,4\}$ already cancel at Stage~1 before coupling into $W_{N-3}$. One may naturally ask whether nontrivial zeros exist in which \emph{all} $N$ photons participate irreducibly in a single collective cancellation with no proper subset canceling. We answer affirmatively for every even $N = 2m \ge 4$.
+
+For any $m \ge 2$ and any $W \in \Un(m)$, define the $2m$-mode unitary interferometer $U_{2m}(W) \in \Un(2m)$ acting on inputs $(1,\dots,m; m+1,\dots,2m)$ by applying $W$ to the first $m$ modes and then pairing each output $k'$ of $W$ with input $m + k$ via a balanced $50:50$ beam splitter $\frac{1}{\sqrt{2}}\bigl(\begin{smallmatrix} 1 & -1 \\ 1 & 1 \end{smallmatrix}\bigr)$ feeding output modes $(k, m + k)$:
+\begin{equation}
+\label{eq:U2m_def}
+\begin{aligned}
+\bigl(U_{2m}(W)\bigr)_{k, j} &= \bigl(U_{2m}(W)\bigr)_{m+k, j} = \frac{W_{k,j}}{\sqrt{2}}, \\
+\bigl(U_{2m}(W)\bigr)_{k, m+k} &= -\frac{1}{\sqrt{2}}, \qquad
+\bigl(U_{2m}(W)\bigr)_{m+k, m+k} = \frac{1}{\sqrt{2}}
+\end{aligned}
+\end{equation}
+for $1 \le j, k \le m$, with all other entries zero.
+
+\begin{theorem}[Permanent-determinant collective cancellation for all even $N = 2m \ge 4$]
+\label{thm:collective}
+Let $m \ge 2$, $W \in \Un(m)$, and $\ket{\phi_1},\dots,\ket{\phi_{2m}} \in \C^2$ be unit vectors. Define the $m \times m$ determinant matrix $D_{k,j} := \det(\phi_j, \phi_{m+k})$ ($1 \le j, k \le m$). Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item The collision-free output state and probabilities of $U_{2m}(W)$ satisfy
+\begin{equation}
+\label{eq:U2m_exact}
+\ket{\Psi\bigl(U_{2m}(W), \boldsymbol{\phi}\bigr)} = \frac{1}{2^{m/2}}\,\per(W \odot D)\,\bigotimes_{k=1}^m \ket{S}_{k, m+k},
+\end{equation}
+\begin{equation}
+P\bigl(\mathbf{1}\mid\mathbf{1}; U_{2m}(W), \boldsymbol{\phi}\bigr) = \frac{1}{2^m}\bigl\lvert\per(W \odot D)\bigr\rvert^2, \qquad P_{\mathrm{dist}}\bigl(U_{2m}(W)\bigr) = \frac{1}{2^m}\per\bigl(\lvert W \rvert^{\odot 2}\bigr) > 0,
+\end{equation}
+and $\per(U_{2m}(W)) = 0$.
+\item \textbf{Fully dense $N = 6$ rational circulant witness:} Taking $m = 3$ and the rational circulant $W_3 = \frac{1}{7}\bigl(\begin{smallmatrix} 3 & -2 & 6 \\ 6 & 3 & -2 \\ -2 & 6 & 3 \end{smallmatrix}\bigr) \in \SO(3, \Q)$ with unnormalized states $v_j = (1, x_j)$ and $v_{3+k} = (1, y_k)$ for $(x_1,x_2,x_3) = (0, 1, 2)$ and $(y_1, y_2, y_3) = (3, 5, 57/44)$ gives strictly partial pairwise indistinguishability ($\lvert\braket{\phi_a}{\phi_b}\rvert^2 \in [1/26, 64/65] \subset (0,1)$), $P(\mathbf{1}\mid\mathbf{1}; U_6(W_3), \boldsymbol{\phi}) = 0$, $P_{\mathrm{dist}}(U_6(W_3)) = \frac{51337}{941192}$, and all $3! = 6$ permutation summands of $\per(W_3 \odot D)$ strictly nonzero:
+\begin{equation}
+\left\{-\frac{2511}{3773},\ -\frac{1053}{3773},\ +\frac{2790}{3773},\ -\frac{684}{3773},\ +\frac{3510}{3773},\ -\frac{2052}{3773}\right\}, \qquad \text{sum} = 0.
+\end{equation}
+\item \textbf{All-$m$ irreducible Hessenberg construction ($m \ge 2$):} Let $W_m^{\star} \in \SO(m, \Q)$ be the Givens chain \eqref{eq:Wm_def} with Pythagorean parameters $(c, s) = (12/13, 5/13)$. Fix slopes $x_j = j$ ($0 \le j \le m - 1$) and $y_k = 3m + k/m$ ($0 \le k \le m - 2$). Then there exists a unique rational slope $y_{m-1} \in (m - 1, 3m)$ (strictly distinct from all $x_j$ and $y_k$, all nonnegative) such that $\per(W_m^{\star} \odot D) = 0$, all $2^{m-1}$ nonzero permutation summands of $W_m^{\star} \odot D$ are strictly nonzero, $P(\mathbf{1}\mid\mathbf{1}; U_{2m}(W_m^\star), \boldsymbol{\phi}) = 0$, and $P_{\mathrm{dist}}(U_{2m}(W_m^\star)) = \frac{1}{2^m}(21361/28561)^{m-1} > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), each output $50:50$ beam splitter $(k', m + k) \to (k, m + k)$ receives photon $m + k$ in its second port and (to achieve collision-free $(1,1)$ at outputs $(k, m+k)$) must receive exactly one photon from $W$ in port $k'$. Summing over all bijections $\sigma \in S_m$ sending input $j = \sigma(k)$ to intermediate mode $k'$ with amplitude $W_{k, \sigma(k)}$, each $50:50$ beam splitter maps $\ket{\phi_{\sigma(k)}} \otimes \ket{\phi_{m+k}} \mapsto \frac{1}{\sqrt{2}}\det(\phi_{\sigma(k)}, \phi_{m+k})\ket{S}_{k, m+k}$. Taking the tensor product over $k = 1,\dots,m$ yields \eqref{eq:U2m_exact}. For distinguishable particles, each output pair $(k, m+k)$ contributes factor $\frac{1}{2}$ from its two routes, giving $P_{\mathrm{dist}}(U_{2m}(W)) = 2^{-m}\per(\lvert W \rvert^{\odot 2}) > 0$ (strictly positive since $\lvert W \rvert^{\odot 2}$ is doubly stochastic, so by Birkhoff-von Neumann it contains at least one positive permutation diagonal). Setting all $\ket{\phi_a}$ equal gives $D = 0$, hence $\per(U_{2m}(W)) = 0$.
+
+Part (ii) follows by direct rational evaluation (verified both in \texttt{verify\_zero\_float.py} and in Lean~4 theorem \texttt{w3\_circulant\_n6\_collective\_zero}), and perturbing $y_3 \mapsto 57/44 + 1$ yields $P = \frac{8433216}{464069421725} > 0$.
+
+For (iii), for $k = 1,\dots,m-1$ let $Q_k(u)$ denote the permanent of $(W_k^\star \odot D_k(u))$ where the first $k - 1$ columns carry slopes $x_0,\dots,x_{k-2}$ and column $k$ carries an indeterminate slope $u$, while rows carry $y_0,\dots,y_{k-1}$. By the Hessenberg expansion of Lemma~\ref{lem:hessenberg}, $Q_1(u) = y_0 - u$ and for $2 \le k \le m - 1$,
+\begin{equation}
+\label{eq:Qk_rec}
+Q_k(u) = c^2 (y_{k-1} - u)\,Q_{k-1}(x_{k-2}) - s^2 (y_{k-1} - x_{k-2})\,Q_{k-1}(u).
+\end{equation}
+By induction, $Q_k(u) = B_k(r_k - u)$ is affine in $u$, with $B_1 = 1$, $r_1 = y_0 = 3m$, and
+\begin{align}
+B_k &= B_{k-1}\bigl[c^2(r_{k-1} - x_{k-2}) - s^2(y_{k-1} - x_{k-2})\bigr], \label{eq:mobius_Bk} \\
+r_k - y_{k-1} &= \frac{-s^2(y_{k-1} - x_{k-2})(r_{k-1} - y_{k-1})}{c^2(r_{k-1} - x_{k-2}) - s^2(y_{k-1} - x_{k-2})}. \label{eq:mobius_rec}
+\end{align}
+We prove by induction on $k \in \{1,\dots,m-1\}$ that $B_k > 0$ and $r_k \in [3m - 1, 3m + 2]$. For $k = 1$, $B_1 = 1 > 0$ and $r_1 = 3m \in [3m - 1, 3m + 2]$. For $2 \le k \le m - 1$, we have $x_{k-2} \in [0, m - 2]$, $y_{k-1} \in [3m, 3m + 1]$, and $r_{k-1} \in [3m - 1, 3m + 2]$. Hence $r_{k-1} - x_{k-2} \ge 2m + 1$, $y_{k-1} - x_{k-2} \le 3m + 1$, so $2(y_{k-1} - x_{k-2}) \le 6m + 2 < 6m + 3 \le 3(r_{k-1} - x_{k-2})$, and $\lvert r_{k-1} - y_{k-1}\rvert \le 2$. Substituting $(c^2, s^2) = (144/169, 25/169)$ gives
+\begin{equation}
+c^2(r_{k-1} - x_{k-2}) - s^2(y_{k-1} - x_{k-2}) \ge \frac{144 - \frac{3}{2}\cdot 25}{169}(r_{k-1} - x_{k-2}) = \frac{213}{338}(r_{k-1} - x_{k-2}) > 0,
+\end{equation}
+so $B_k > 0$, while the numerator of \eqref{eq:mobius_rec} has magnitude at most $\frac{25}{169}\cdot\frac{3}{2}(r_{k-1} - x_{k-2})\cdot 2 = \frac{150}{338}(r_{k-1} - x_{k-2})$. Thus $\lvert r_k - y_{k-1}\rvert \le \frac{150}{213} < 1$, whence $r_k \in (y_{k-1} - 1, y_{k-1} + 1) \subset [3m - 1, 3m + 2]$ (formalized universally over $\Z$ in Lean~4 theorem \texttt{mobius\_contraction\_step\_all\_m}).
+
+At the final step $k = m$, $\per(W_m^\star \odot D) = f_m(y_{m-1}) := c^2(y_{m-1} - x_{m-1})Q_{m-1}(x_{m-2}) - s^2(y_{m-1} - x_{m-2})Q_{m-1}(x_{m-1})$. Since $B_{m-1} > 0$ and $r_{m-1} \ge 3m - 1 > m - 1 = x_{m-1} > x_{m-2}$, we have $Q_{m-1}(x_{m-2}) > Q_{m-1}(x_{m-1}) > 0$. Evaluating at the endpoints of $(m - 1, 3m)$ gives $f_m(m - 1) = -s^2 Q_{m-1}(m - 1) < 0$ and
+\begin{equation}
+\begin{aligned}
+f_m(3m) &= c^2(2m + 1)Q_{m-1}(m - 2) - s^2(2m + 2)Q_{m-1}(m - 1) \\
+&> \bigl[144(2m+1) - 25(2m+2)\bigr]\frac{Q_{m-1}(m-1)}{169} > 0.
+\end{aligned}
+\end{equation}
+Since $f_m$ is linear in $y_{m-1}$ with rational coefficients, it has a unique rational root $y_{m-1} \in (m - 1, 3m)$, strictly separated from all $x_j \in \{0,\dots,m-1\}$ and all $y_k \in [3m, 3m+1)$. Every entry $y_k - x_j$ is therefore nonzero, so all $2^{m-1}$ permutations supported on $W_m^\star$ yield strictly nonzero summands in $\per(W_m^\star \odot D) = 0$. Finally, $P_{\mathrm{dist}}(U_{2m}(W_m^\star)) = 2^{-m}(c^4 + s^4)^{m-1} = 2^{-m}(21361/28561)^{m-1} > 0$ by Lemma~\ref{lem:hessenberg}.
+\end{proof}
+
+\section{Projective Invariance, Cross-Ratio Geometry, and Mixed-State Rigidity}
+
+We conclude our structural classification by characterizing the symmetries of the zero-output-probability locus and establishing a sharp mixed-state rigidity threshold between $N = 4$ and $N \ge 5$.
+
+\begin{theorem}[Projective invariance, balanced obstruction, and mixed-state dichotomy]
+\label{thm:rigidity}
+Let $A \in \C^{N \times N}$ be a transition matrix and $\Hil_{\mathrm{int}}$ an internal Hilbert space.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \textbf{$\GL(r, \C)$ projective invariance:} Let $V = \spn\{\ket{\phi_1},\dots,\ket{\phi_N}\}$ have dimension $r$, and let $L \in \GL(V)$ be any invertible linear operator. Setting $\ket{\tilde{\phi}_a} := L\ket{\phi_a} / \|L\ket{\phi_a}\|$, we have
+\begin{equation}
+P(\mathbf{m}\mid\mathbf{n}; U, \tilde{\boldsymbol{\phi}}) = 0 \iff P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\phi}) = 0.
+\end{equation}
+Hence the zero locus depends only on the $\PGL(r, \C)$-orbit of the ray tuple $([\ket{\phi_1}],\dots,[\ket{\phi_N}]) \in (\C\mathbb{P}^{r-1})^N$.
+\item \textbf{Cross-ratio law and balanced-splitter obstruction at $N = 4$:} For $U_4(\alpha)$ in \eqref{eq:U4_def} with $\cos\alpha \neq 0$ and pairwise distinct states $\ket{\phi_1},\dots,\ket{\phi_4} \in \C^2$,
+\begin{equation}
+P(\mathbf{1}\mid\mathbf{1}; U_4(\alpha), \boldsymbol{\phi}) = 0 \iff \kappa(\phi_1,\phi_4;\phi_2,\phi_3) := \frac{\det(\phi_1,\phi_3)\det(\phi_4,\phi_2)}{\det(\phi_4,\phi_3)\det(\phi_1,\phi_2)} = \tan^2\alpha.
+\end{equation}
+In particular, when $\alpha \in \frac{\pi}{4} + \frac{\pi}{2}\Z$ (so all three beam splitters of $U_4(\alpha)$ are balanced $50:50$), no pairwise-distinct four-photon zero exists: $P(\mathbf{1}\mid\mathbf{1}; U_4(\pi/4), \boldsymbol{\phi}) = 0 \iff \det(\phi_1,\phi_4) = 0 \text{ or } \det(\phi_2,\phi_3) = 0$.
+\item \textbf{Mixed-state rigidity dichotomy ($N = 4$ versus $N \ge 5$):} Let $\rho_1,\dots,\rho_4 \in \mathcal{D}(\Hil_{\mathrm{int}})$ be product mixed states with pairwise-disjoint supports ($\supp(\rho_a) \cap \supp(\rho_b) = \{0\}$ for all $1 \le a < b \le 4$, i.e., zero probability of any completely indistinguishable pair). If $P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\rho}) = 0$ with $P_{\mathrm{dist}}(A) > 0$, then all four states must be pure ($\rank(\rho_a) = 1$ for all $a = 1,2,3,4$) and satisfy $\dim\spn(\sum_{a=1}^4 \supp(\rho_a)) = 2$. Conversely, for every $N \ge 5$, the interferometer $U_N \in \SO(N)$ of \eqref{eq:UN_def} admits product states $(\rho_1,\dots,\rho_N)$ with pairwise-disjoint supports, $P(\mathbf{1}\mid\mathbf{1}; U_N, \boldsymbol{\rho}) = 0$, $P_{\mathrm{dist}}(U_N) > 0$, and up to $N - 4$ strictly mixed photons ($\rank(\rho_a) \ge 2$ for $5 \le a \le N$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), because $L^{\otimes N} : V^{\otimes N} \to V^{\otimes N}$ is invertible and commutes with every slot permutation $P_\sigma$,
+\begin{equation}
+\ket{\Psi(A, \tilde{\boldsymbol{\phi}})} = \left(\prod_{a=1}^N \|L\ket{\phi_a}\|^{-1}\right) L^{\otimes N} \ket{\Psi(A, \boldsymbol{\phi})},
+\end{equation}
+which vanishes if and only if $\ket{\Psi(A, \boldsymbol{\phi})} = 0$.
+
+For (b), the cross-ratio equivalence follows immediately from Proposition~\ref{prop:U4_exact}(ii). When $\cos^2\alpha = \sin^2\alpha = 1/2$, the Pl\"ucker identity
+\begin{equation}
+\det(\phi_1,\phi_3)\det(\phi_4,\phi_2) - \det(\phi_4,\phi_3)\det(\phi_1,\phi_2) = -\det(\phi_1,\phi_4)\det(\phi_2,\phi_3)
+\end{equation}
+reduces \eqref{eq:U4_prob} to $P = \frac{1}{16}\lvert\det(\phi_1,\phi_4)\det(\phi_2,\phi_3)\rvert^2$, which vanishes if and only if $\det(\phi_1,\phi_4) = 0$ or $\det(\phi_2,\phi_3) = 0$ (formalized over $\Z$ in Lean~4 theorem \texttt{u4\_balanced\_forces\_indistinguishable}).
+
+For (c), let $W_a := \supp(\rho_a)$ at $N = 4$ with $W_a \cap W_b = \{0\}$ for $a \neq b$, and suppose $P(\mathbf{m}\mid\mathbf{n}; U, \boldsymbol{\rho}) = 0$ while $P_{\mathrm{dist}}(A) > 0$. Assume for contradiction that some support, say $W_1$, has $\dim W_1 \ge 2$. Pick any nonzero vectors $v_2 \in W_2$, $v_3 \in W_3$, $v_4 \in W_4$; since the supports are pairwise disjoint, $v_2, v_3, v_4$ are pairwise linearly independent, so $\dim\spn\{v_2, v_3, v_4\} \in \{2, 3\}$. If $\dim\spn\{v_2, v_3, v_4\} = 3$, pick any nonzero $v_1 \in W_1$; then $(v_1, v_2, v_3, v_4)$ is pairwise linearly independent with span dimension at least $3 = N - 1$, contradicting Theorem~\ref{thm:positive}. If $\dim\spn\{v_2, v_3, v_4\} = 2$, set $V_2 := \spn\{v_2, v_3, v_4\}$. We cannot have $W_1 \subseteq V_2$, because $\dim W_1 \ge 2 = \dim V_2$ would force $W_1 = V_2$ and hence $v_2 \in W_1 \cap W_2$, contradicting $W_1 \cap W_2 = \{0\}$. Thus there exists $v_1 \in W_1 \setminus V_2$, giving a pairwise linearly independent tuple $(v_1, v_2, v_3, v_4) \in \prod_{a=1}^4 W_a$ of span dimension $3 = N - 1$, again contradicting Theorem~\ref{thm:positive}. Hence $\dim W_a = 1$ for all $a = 1,2,3,4$, and applying Theorem~\ref{thm:positive} once more forces $\dim\spn\{W_1, W_2, W_3, W_4\} = 2$.
+
+Conversely, for any $N \ge 5$, place photons $1,2,3,4$ in the pure states \eqref{eq:v14} at $\delta = 0$ inside $\spn\{e_1, e_2\}$, and place each photon $a \in \{5,\dots,N\}$ in a strictly mixed state $\rho_a$ supported on a dedicated mutually orthogonal subspace $W_a \subset \spn\{e_1, e_2\}^\perp$ of any dimension $d_a \ge 2$ (for instance, at $N = 5$ in $\C^4$, $\rho_5 = \frac{1}{2}\ketbra{e_3}{e_3} + \frac{1}{2}\ketbra{e_4}{e_4}$). All supports are pairwise disjoint, every pure realization in $\prod_{a=1}^N \supp(\rho_a)$ satisfies $P(\mathbf{1}\mid\mathbf{1}; U_N, \boldsymbol{\psi}) = 0$ by the Stage~1 cancellation in Theorem~\ref{thm:refutation}, and $P_{\mathrm{dist}}(U_N) = \frac{1}{4}(337/625)^{N-3} > 0$.
+\end{proof}
+
+\begin{remark}[Harmonic MUB witness at $N = 4$]
+An algebraically minimal companion to the Pythagorean $(3,4,5)$ witness of Theorem~\ref{thm:refutation} is the harmonic mutually unbiased basis quadruple $\ket{\phi_1} = \ket{0}$, $\ket{\phi_2} = \ket{1}$, $\ket{\phi_3} = \ket{+}$, $\ket{\phi_4} = \ket{-}$ on $U_4(\alpha)$ with $\cos\alpha = \sqrt{2/3}$, $\sin\alpha = 1/\sqrt{3}$ ($\tan^2\alpha = 1/2$). It satisfies $P = 0$ and $P_{\mathrm{dist}} = 5/36$, although it contains orthogonal pairs ($\braket{\phi_1}{\phi_2} = \braket{\phi_3}{\phi_4} = 0$). Applying any generic $L \in \GL(2, \C)$ maps this harmonic quadruple via Theorem~\ref{thm:rigidity}(a) into strictly non-orthogonal quadruples with $P = 0$ unchanged.
+\end{remark}
+
+\section{Exact Numerical Certificates and Multi-Layer Verification}
+
+All rational witnesses, exact probabilities, perturbations, and algebraic obstructions in Theorems~\ref{thm:necessary} through \ref{thm:rigidity} are independently verified across four complementary computational and formal layers (archived in the companion public repository; see Appendix~\ref{app:repro}).
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational certificates verified by \texttt{verify/verify\_zero\_float.py} (pure exact \texttt{Fraction}/\texttt{QSqrt2}, AST audit $(0,0,0)$) and independently cross-checked at 60-digit precision by \texttt{verify/hp\_check.py} (\texttt{HP\_ALL\_PASS}).}
+\label{tab:certificates}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Family & Parameters & $P(\mathbf{1}\mid\mathbf{1})$ & $P_{\mathrm{dist}}$ & Key exact witness / perturbation \\
+\midrule
+Family~I ($N=4, r=2$) & $c=4/5, s=3/5$ & $0$ & $337/2500$ & $\kappa = 9/16$; $P_4(1) = 1/631250$ \\
+Family~I Anti-HOM & $v_4 = v_1 = (1,0)$ & $3969/256250$ & $337/2500$ & Identical pair revives $P > 0$ \\
+Family~I Harmonic & $c^2=2/3, s^2=1/3$ & $0$ & $5/36$ & MUB quadruple, $\kappa = 1/2$ \\
+Family~II ($N=5, r=3$) & $U_5 \in \SO(5)$ & $0$ & $113569/1562500$ & $P_5(1) = 2267/4339843750$ \\
+Family~II ($N=6$) & $U_6 \in \SO(6)$ & $0$ & $38272753/976562500$ & $\per(W_3) = 49/625 > 0$ \\
+Family~II ($N=7$) & $U_7 \in \SO(7)$ & $0$ & $\frac{12897917761}{610351562500}$ & $\per(W_4) = 343/15625 > 0$ \\
+Family~III ($N=6, r=2$) & $W_3 \in \SO(3,\Q)$ & $0$ & $51337/941192$ & $y_3 = 57/44$; $6/6$ nonzero terms \\
+Family~III ($N=8, r=2$) & $W_4^\star$ $(5,12,13)$ & $0$ & $\frac{9746860268881}{372769361959696}$ & $y_3 = 60049398/18845291$ \\
+Family~III ($N=10, r=2$) & $W_5^\star$ $(5,12,13)$ & $0$ & $\frac{208202682203567041}{21293331493861754912}$ & $16/16$ nonzero collective terms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:certificates} collects the exact rational witnesses certified by \texttt{verify/verify\_zero\_float.py} (which uses only Python exact \texttt{Fraction} and exact $\Q(\sqrt{2})$ arithmetic, passing an automated AST audit with zero float literals, zero float/complex coercions, and zero floating-point library imports). Notice carefully the coverage split across scripts: \texttt{verify/verify\_zero\_float.py} certifies all exact rational identities in Table~\ref{tab:certificates}, the full $4! = 24$, $5! = 120$, and $6! = 720$ permutation state sums, the Hessenberg recurrences for $m \le 6$, the M\"obius contraction invariants for $m = 2,\dots,7$, and $\GL(2, \Q)$ invariance; \texttt{verify/hp\_check.py} independently checks all Table~\ref{tab:certificates} values plus continuous irrational-angle cross-ratio zeros and $10^{-12}$ perturbations at 60-digit \texttt{mpmath} precision; and \texttt{tests/test\_suite.py} runs $8$ adversarial \texttt{pytest -W error} checks (verifying negative controls for Theorem~\ref{thm:necessary}, Theorem~\ref{thm:positive} on collision-free and bunched $(2,1)$ outputs, and Theorem~\ref{thm:rigidity}(b) balanced-splitter obstruction).
+
+\begin{table}[ht]
+\centering
+\caption{Exact coverage of the standalone \texttt{Init}-only Lean~4.36.0 formalization, compiled with strict warnings-as-errors and audited for axiom dependencies. Every theorem uses only standard constructive axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$, with zero \texttt{Classical.choice}, \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}.}
+\label{tab:lean}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Lean Theorem & Quantification / Scope & Paper Result & Axioms \\
+\midrule
+\texttt{plucker\_identity\_int} & Universal ($\forall v_1,\dots,v_4 \in \Z^2$) & Thm.~\ref{thm:rigidity}(b) & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{gl2\_det\_covariance} & Universal ($\forall L \in M_2(\Z), u,v$) & Thm.~\ref{thm:rigidity}(a) & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{sign\_sector\_obstruction\_3x3} & Universal ($\forall B \in M_3(\Z), C \in \Z$) & Thm.~\ref{thm:positive} core & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{n3\_codim1\_zero\_implies\_all\_paths\_zero} & Universal ($\forall B \in M_3(\Z), c_1,c_2 \neq 0$) & Thm.~\ref{thm:positive} ($N=3$) & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{u4\_orthogonality\_all\_cs} & Universal ($\forall c,s,r \in \Z, c^2+s^2=r^2$) & Prop.~\ref{prop:U4_exact}(i) & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{u4\_permanent\_and\_pdist\_all\_cs} & Universal ($\forall c,s,r \in \Z$) & Prop.~\ref{prop:U4_exact}(i) & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{u4\_output\_exact\_all\_states} & Universal ($\forall c,s,r, v_1..v_4, b \in \{0,1\}^4$) & Prop.~\ref{prop:U4_exact}(ii) & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{u4\_zero\_iff\_cross\_ratio} & Universal ($\forall r \neq 0, v_1..v_4 \in \Z^2$) & Thm.~\ref{thm:rigidity}(b) & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{u4\_balanced\_forces\_indistinguishable} & Universal ($\forall c^2=s^2 \neq 0, r \neq 0$) & Thm.~\ref{thm:rigidity}(b) & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{u4\_pythagorean\_witness\_and\_fragility} & Universal ($\forall \delta \in \Z$) & Thm.~\ref{thm:refutation} ($N=4$) & \texttt{propext}, \texttt{Quot.sound} \\
+\texttt{w3\_circulant\_n6\_collective\_zero} & Concrete witness ($7W_3, 44D$) & Thm.~\ref{thm:collective}(ii) & \texttt{propext} \\
+\texttt{mobius\_contraction\_step\_all\_m} & Universal ($\forall m \ge 2, q>0, R,Y,X$) & Thm.~\ref{thm:collective}(iii) & \texttt{propext}, \texttt{Quot.sound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lean} transparently records the exact scope of each formalized Lean~4.36.0 theorem: eleven theorems are universally quantified algebraic statements over $\Z$ (including the complete $N = 3, r = 2$ matrix obstruction, the exact $16$-component output amplitude of $U_4$, the balanced-splitter obstruction, the all-$\delta$ fragility equivalence, and the universal all-$m$ M\"obius contraction step of Theorem~\ref{thm:collective}(iii)), while \texttt{w3\_circulant\_n6\_collective\_zero} is a concrete integer witness check for the $N = 6$ circulant interferometer. Complex-analytic and infinite-dimensional Hilbert-space steps (such as spectral decomposition of mixed density operators in \eqref{eq:prob_mixed} and the finite-dimensional Vandermonde argument of Lemma~\ref{lem:sym_nonvanish}) are proved analytically in Sections~3 through 5.
+
+\section{Conclusion}
+
+We have completely resolved Shchesnovich's 2015 zero-output-probability conjecture across all photon numbers $N \ge 2$ and all internal-state span dimensions $r \in \{1,\dots,N\}$. While the weaker implication $P_{\mathrm{partial}} = 0 \Rightarrow P_{\mathrm{indist}} = 0$ holds universally (Theorem~\ref{thm:necessary}) and the full conjecture holds unconditionally whenever $r \ge N - 1$ and in particular for all $N \le 3$ (Theorem~\ref{thm:positive}), both clauses of the conjecture fail for every $(N, r)$ with $N \ge 4$ and $2 \le r \le N - 2$ (Theorems~\ref{thm:refutation} and \ref{thm:collective}). The mechanism behind this sharp transition is purely algebraic: at $r = N - 1$, only the one-dimensional sign sector $\lambda = (1^N)$ lies in the kernel of the internal-state tensor evaluation, which is obstructed for $N \ge 3$; once $r \le N - 2$, multi-dimensional hook sectors open up, allowing three elementary beam splitters to enforce exact destructive interference between strictly partially distinguishable photons governed by the projective cross-ratio on the Bloch sphere.
+
+\appendix
+
+\section{Reproducibility and Verification Artifacts}
+\label{app:repro}
+
+The complete, self-contained verification suite, Lean~4.36.0 formalization, figure generation scripts, and LaTeX source are publicly archived under the MIT License at:
+\begin{center}
+\url{https://github.com/lluiseriksson/shchesnovich-zero-probability-resolution}
+\end{center}
+Every result in this manuscript can be reproduced deterministically from the repository root via the following commands:
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Exact zero-float rational verification and AST audit:}
+\begin{verbatim}
+python verify/ast_audit.py verify/verify_zero_float.py
+python verify/verify_zero_float.py
+\end{verbatim}
+Expected output: \texttt{(0, 0, 0)} from the AST audit, followed by \texttt{\small VERIFY\_ZERO\_FLOAT\_ALL\_PASS}, writing \texttt{verify/manifest.json}.
+\item \textbf{60-digit high-precision numerical cross-check:}
+\begin{verbatim}
+python verify/hp_check.py
+\end{verbatim}
+Expected output: \texttt{HP\_ALL\_PASS}.
+\item \textbf{Adversarial unit tests (strict warnings-as-errors):}
+\begin{verbatim}
+pytest -W error -v tests/test_suite.py
+\end{verbatim}
+Expected output: $8$ passed in under $1$ second.
+\item \textbf{Standalone \texttt{Init}-only Lean~4.36.0 formalization and axiom audit:}
+{\small
+\begin{verbatim}
+cd lean
+lean -DwarningAsError=true -o ShchesnovichZeroProb.olean \
+     ShchesnovichZeroProb.lean
+LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
+\end{verbatim}
+}
+Expected output: zero warnings, zero errors, and all $12$ theorems depending strictly on axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$.
+\item \textbf{Manuscript figures, TeX parity audit, and PDF build:}
+\begin{verbatim}
+python verify/make_figures.py
+python verify/check_tex_parity.py
+cd paper && pdflatex -interaction=nonstopmode main.tex
+\end{verbatim}
+\end{enumerate}
+
+\begin{thebibliography}{10}
+
+\bibitem{HOM1987}
+C.~K.~Hong, Z.~Y.~Ou, and L.~Mandel,
+``Measurement of subpicosecond time intervals between two photons by interference,''
+\emph{Phys.\ Rev.\ Lett.} \textbf{59}, 2044 (1987).
+
+\bibitem{Tichy2011}
+M.~C.~Tichy, H.-T.~Lim, Y.-S.~Ra, F.~Mintert, Y.-H.~Kim, and A.~Buchleitner,
+``Four-photon indistinguishability transition,''
+\emph{Phys.\ Rev.\ A} \textbf{83}, 062111 (2011).
+
+\bibitem{Tichy2014}
+M.~C.~Tichy, K.~Mayer, A.~Buchleitner, and K.~M\o lmer,
+``Stringent and efficient assessment of Boson-Sampling devices,''
+\emph{Phys.\ Rev.\ Lett.} \textbf{113}, 020502 (2014).
+
+\bibitem{Shchesnovich2015}
+V.~S.~Shchesnovich,
+``Partial indistinguishability theory for multiphoton experiments in multiport devices,''
+\emph{Phys.\ Rev.\ A} \textbf{91}, 013844 (2015); arXiv:1410.1506.
+
+\bibitem{Tichy2015}
+M.~C.~Tichy,
+``Sampling of partially distinguishable bosons and the relation to the multidimensional permanent,''
+\emph{Phys.\ Rev.\ A} \textbf{91}, 022316 (2015); arXiv:1410.7687.
+
+\bibitem{Dittel2018PRL}
+C.~Dittel, G.~Dufour, M.~Walschaers, G.~Weihs, A.~Buchleitner, and R.~Keil,
+``Totally destructive many-particle interference,''
+\emph{Phys.\ Rev.\ Lett.} \textbf{120}, 240404 (2018); arXiv:1801.07014.
+
+\bibitem{Dittel2018PRA}
+C.~Dittel, G.~Dufour, M.~Walschaers, G.~Weihs, A.~Buchleitner, and R.~Keil,
+``Totally destructive interference for permutation-symmetric many-particle states,''
+\emph{Phys.\ Rev.\ A} \textbf{97}, 062116 (2018).
+
+\bibitem{Seron2023}
+B.~Seron, L.~Novo, and N.~J.~Cerf,
+``Boson bunching is not maximized by indistinguishable particles,''
+\emph{Nature Photonics} \textbf{17}, 702 (2023).
+
+\bibitem{Bezerra2023}
+M.~E.~O.~Bezerra and V.~S.~Shchesnovich,
+``Families of bosonic suppression laws beyond the permutation symmetry principle,''
+\emph{New J.\ Phys.} \textbf{25}, 093047 (2023); arXiv:2301.02192.
+
+\end{thebibliography}
+
+\end{document}

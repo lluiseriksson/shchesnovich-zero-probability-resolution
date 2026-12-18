@@ -1,0 +1,63 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: pip install mpmath pytest
+      - name: AST audit and exact zero-float verification
+        run: |
+          python verify/ast_audit.py verify/verify_zero_float.py
+          python verify/verify_zero_float.py
+      - name: 60-digit high-precision cross-check
+        run: python verify/hp_check.py
+      - name: Adversarial pytest suite
+        run: pytest -W error -v tests/test_suite.py
+      - name: TeX table parity and branding check
+        run: python verify/check_tex_parity.py
+
+  lean-formalization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build Lean formalization with warnings as errors and audit axioms
+        run: |
+          cd lean
+          lean --version
+          lean -DwarningAsError=true -o ShchesnovichZeroProb.olean ShchesnovichZeroProb.lean
+          LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean > axioms.out
+          cat axioms.out
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          src = Path("ShchesnovichZeroProb.lean").read_text(encoding="utf-8")
+          for forbidden in ("sorry", "admit", "native_decide", "axiom "):
+              assert forbidden not in src, f"Forbidden token found: {forbidden}"
+
+          out = Path("axioms.out").read_text(encoding="utf-8")
+          allowed = {"propext", "Quot.sound"}
+          lines = [ln.strip() for ln in out.splitlines() if "depends on axioms:" in ln]
+          assert len(lines) == 12, f"Expected 12 audited theorems, got {len(lines)}"
+          for ln in lines:
+              m = re.search(r"depends on axioms: \[(.*)\]", ln)
+              assert m, f"Could not parse axiom line: {ln}"
+              axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
+              assert axioms <= allowed, f"Disallowed axiom in: {ln}"
+          print("LEAN_AXIOM_AUDIT_ALL_PASS (12/12 <= {propext, Quot.sound})")
+          PY

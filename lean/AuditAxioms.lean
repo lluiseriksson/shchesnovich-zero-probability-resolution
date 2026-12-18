@@ -1,0 +1,14 @@
+import ShchesnovichZeroProb
+
+#print axioms ShchesnovichZeroProb.plucker_identity_int
+#print axioms ShchesnovichZeroProb.gl2_det_covariance
+#print axioms ShchesnovichZeroProb.sign_sector_obstruction_3x3
+#print axioms ShchesnovichZeroProb.n3_codim1_zero_implies_all_paths_zero
+#print axioms ShchesnovichZeroProb.u4_orthogonality_all_cs
+#print axioms ShchesnovichZeroProb.u4_permanent_and_pdist_all_cs
+#print axioms ShchesnovichZeroProb.u4_output_exact_all_states
+#print axioms ShchesnovichZeroProb.u4_zero_iff_cross_ratio
+#print axioms ShchesnovichZeroProb.u4_balanced_forces_indistinguishable
+#print axioms ShchesnovichZeroProb.u4_pythagorean_witness_and_fragility
+#print axioms ShchesnovichZeroProb.w3_circulant_n6_collective_zero
+#print axioms ShchesnovichZeroProb.mobius_contraction_step_all_m
