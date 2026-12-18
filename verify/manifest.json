@@ -90,9 +90,11 @@
     }
   },
   "T3C_family3_collective": {
+    "N22_hessenberg_proper_subset_regression_size": 57,
     "N6_circulant_P_dist": "51337/941192",
     "N6_circulant_P_pert_delta1": "8433216/464069421725",
     "N6_circulant_P_zero": "0",
+    "N6_circulant_nonzero_proper_subsets": 62,
     "N6_circulant_terms": [
       "-2511/3773",
       "-1053/3773",

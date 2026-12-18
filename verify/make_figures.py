@@ -44,7 +44,7 @@ def make_fig1():
 
     # Highlight special points
     ax.scatter([4], [2], s=260, facecolors="none", edgecolors="#111111", linewidths=1.8, zorder=5)
-    ax.annotate("Threshold (4,2)\nPure-only rigidity (Thm 4B)",
+    ax.annotate("Threshold (4,2)\nPure-only rigidity (Thm. 5.1(c))",
                 xy=(4, 2), xytext=(4.55, 1.05),
                 arrowprops=dict(arrowstyle="->", lw=1.0, color="#111111"),
                 fontsize=8.5, ha="left", va="bottom",
@@ -67,9 +67,9 @@ def make_fig1():
     h_ind = plt.Line2D([], [], marker="s", color="w", markerfacecolor="#8c8c8c",
                        markeredgecolor="black", markersize=8, label=r"$r = 1$: Completely indistinguishable")
     h_pos = plt.Line2D([], [], marker="o", color="w", markerfacecolor="#1f77b4",
-                       markeredgecolor="black", markersize=8.5, label=r"$r \geq N - 1$: Conjecture holds (Theorem 2)")
+                       markeredgecolor="black", markersize=8.5, label=r"$r \geq N - 1$: Conjecture holds (Theorem 3.3)")
     h_neg = plt.Line2D([], [], marker="D", color="w", markerfacecolor="#d62728",
-                       markeredgecolor="black", markersize=8, label=r"$2 \leq r \leq N - 2$: Refuted (Theorem 3)")
+                       markeredgecolor="black", markersize=8, label=r"$2 \leq r \leq N - 2$: Refuted (Theorem 4.3)")
     ax.legend(handles=[h_pos, h_neg, h_ind], loc="upper left", frameon=True, framealpha=0.95)
 
     ax.set_xlim(1.5, 10.6)
@@ -132,10 +132,10 @@ def make_fig2():
     ax2.set_xticklabels(labels, fontsize=8.8)
     ax2.set_ylim(-0.95, 1.15)
     ax2.set_xlabel(r"Permutation $\sigma \in S_3$ (numerators over $3773$)")
-    ax2.set_ylabel(r"Collective term $T_\sigma = \prod_{k=1}^3 (W_3)_{k,\sigma(k)} D_{k,\sigma(k)}$")
-    ax2.set_title(r"(b) $N=6$ Collective Cancellation ($\sum_{\sigma \in S_3} T_\sigma = 0$)")
+    ax2.set_ylabel(r"Unnormalized term $\widehat{T}_\sigma = \prod_{k=1}^3 (C_3)_{k,\sigma(k)} \widehat{D}_{k,\sigma(k)}$")
+    ax2.set_title(r"(b) $N=6$ Circulant $C_3$ Cancellation ($\sum_{\sigma \in S_3} \widehat{T}_\sigma = 0$)")
     ax2.grid(True, axis="y", linestyle=":", alpha=0.45, zorder=1)
-    ax2.text(2.5, 0.98, r"All $6$ terms nonzero; sum $= 0$, $P_{\mathrm{dist}} = 51337/941192$",
+    ax2.text(2.5, 0.98, r"All $6$ terms & all $62$ proper subsets nonzero; $P_{\mathrm{dist}} = 51337/941192$",
              ha="center", va="top", fontsize=8.3,
              bbox=dict(boxstyle="round,pad=0.25", fc="#f4f4f4", ec="#888888", lw=0.7))
 

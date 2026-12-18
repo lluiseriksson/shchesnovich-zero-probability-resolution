@@ -89,7 +89,7 @@ def main() -> None:
         ("Family~II ($N=5, r=3$)", f2["N5_r3_P_zero"], f2["UN_table"]["5"]["P_dist"], [f2["N5_r3_perturbation"]["1"]]),
         ("Family~II ($N=6$)", "0", f2["UN_table"]["6"]["P_dist"], [f2["hessenberg_345"]["3"]["per_W"]]),
         ("Family~II ($N=7$)", "0", f2["UN_table"]["7"]["P_dist"], [f2["hessenberg_345"]["4"]["per_W"]]),
-        ("Family~III ($N=6, r=2$)", f3["N6_circulant_P_zero"], f3["N6_circulant_P_dist"], ["57/44"]),
+        ("Family~III ($N=6, r=2$)", f3["N6_circulant_P_zero"], f3["N6_circulant_P_dist"], ["57/44", "$62$ subsets"]),
         ("Family~III ($N=8, r=2$)", "0", f3["all_m_hessenberg_5_12_13"]["4"]["P_dist"], [f3["all_m_hessenberg_5_12_13"]["4"]["y_last"]]),
         ("Family~III ($N=10, r=2$)", "0", f3["all_m_hessenberg_5_12_13"]["5"]["P_dist"], ["16/16"]),
     ]
@@ -110,6 +110,8 @@ def main() -> None:
     p_pert_num, p_pert_den = f3["N6_circulant_P_pert_delta1"].split("/")
     assert (r"\frac{" + p_pert_num + "}{" + p_pert_den + "}") in tex, "Missing N=6 perturbed probability in main.tex"
     assert f"[{f3['N6_min_ov2']}, {f3['N6_max_ov2']}]" in tex, "Missing N=6 overlap range in main.tex"
+    assert r"\frac{288}{625}" in tex, "Missing corrected 288/625 five-photon average in main.tex"
+    assert r"\frac{144}{625}" not in tex, "Stale 144/625 typo still present in main.tex"
 
     # 4. Parse Table 2 real cells and verify 1-to-1 Lean theorem coverage
     t2_rows = parse_tabular_rows(tex, "tab:lean")

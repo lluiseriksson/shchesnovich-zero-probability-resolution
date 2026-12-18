@@ -495,6 +495,43 @@ def run_all_verifications():
     assert output_prob_q2(U5, v5_m1) == Fraction(0)
     assert output_prob_q2(U5, v5_m2) == Fraction(0)
 
+    # Exact five-photon Stage-2 average identity
+    avg5 = Fraction(337, 625) - Fraction(288, 625) * Fraction(10, 22)
+    assert avg5 == Fraction(2267, 6875)
+
+    # Exact strict-partial-indistinguishability check across all (N, r):
+    # r = 2 for N = 4..12 (explicitly including N=10, r=2) and 3 <= r <= N-2 for N = 5..10
+    def family2_vectors(N_val, r_val):
+        vecs = [
+            [Fraction(1)] + [Fraction(0)] * (r_val - 1),
+            [Fraction(1), Fraction(2)] + [Fraction(0)] * (r_val - 2),
+            [Fraction(1), Fraction(9)] + [Fraction(0)] * (r_val - 2),
+            [Fraction(1), Fraction(1)] + [Fraction(0)] * (r_val - 2),
+        ]
+        for a in range(5, N_val + 1):
+            if r_val == 2:
+                vecs.append([Fraction(1), Fraction(a + 5)])
+            else:
+                v = [Fraction(0)] * r_val
+                v[0] = Fraction(1)
+                v[1] = Fraction(a - 2)
+                v[min(a - 2, r_val) - 1] += Fraction(1)
+                vecs.append(v)
+        return vecs
+
+    checked_pairs_Nr = 0
+    for N_val in range(4, 13):
+        r_max = 2 if N_val > 10 else N_val - 2
+        for r_val in range(2, r_max + 1):
+            vecs_Nr = family2_vectors(N_val, r_val)
+            assert len(vecs_Nr) == N_val
+            for i in range(N_val):
+                for j in range(i + 1, N_val):
+                    o2 = (vec_dot(vecs_Nr[i], vecs_Nr[j]) ** 2) / (vec_norm2(vecs_Nr[i]) * vec_norm2(vecs_Nr[j]))
+                    assert 0 < o2 < 1, f"Failed strict partial at N={N_val}, r={r_val}, pair=({i},{j})"
+            checked_pairs_Nr += 1
+    assert checked_pairs_Nr == 30  # 1+2+3+4+5+6+7 (N=4..10) + 1 (N=11,r=2) + 1 (N=12,r=2)
+
     manifest["T3B_family2_all_N"] = {
         "hessenberg_345": hessenberg_345,
         "UN_table": fam2,
@@ -544,6 +581,13 @@ def run_all_verifications():
     terms6 = [WD3[0][p[0]] * WD3[1][p[1]] * WD3[2][p[2]] for p in permutations(range(3))]
     assert all(t != 0 for t in terms6)
     assert sum(terms6) == Fraction(0)
+    # Exhaustive check of all 2^6 - 2 = 62 nonempty proper subsets of terms6
+    for mask in range(1, (1 << 6) - 1):
+        sub_sum = Fraction(0)
+        for idx in range(6):
+            if mask & (1 << idx):
+                sub_sum += terms6[idx]
+        assert sub_sum != Fraction(0), f"Unexpected zero proper subset mask={mask}"
     # Full 720-permutation verification of P6 = 0!
     P6_zero = output_prob_exact(M6, vecs6, scale_sq=Fraction(2))
     assert P6_zero == Fraction(0)
@@ -614,6 +658,32 @@ def run_all_verifications():
             "nonzero_terms": nz_terms if m <= 6 else (1 << (m - 1)),
         }
 
+    # Regression check: m=11 (N=22) fixed-slope Hessenberg W_11* has a 57-term canceling proper subset
+    masks_n22 = [
+        23, 31, 47, 51, 79, 83, 91, 92, 94, 103,
+        117, 118, 125, 126, 143, 150, 151, 155,
+        173, 179, 181, 183, 185, 205, 215, 217,
+        218, 221, 230, 245, 307, 311, 341, 347,
+        362, 369, 376, 391, 393, 398, 403, 405,
+        409, 413, 422, 426, 436, 451, 460, 462,
+        465, 467, 468, 476, 481, 498, 500,
+    ]
+    assert len(set(masks_n22)) == 57
+    vals_n22 = []
+    for h in masks_n22:
+        perm = list(range(10))
+        for j in range(8, -1, -1):
+            if h & (1 << j):
+                perm[j], perm[j + 1] = perm[j + 1], perm[j]
+        bits = h.bit_count()
+        prod_factor = 1
+        for i_idx in range(10):
+            prod_factor *= (363 + i_idx - 11 * perm[i_idx])
+        val = (144 ** (9 - bits)) * ((-25) ** bits) * prod_factor
+        assert val != 0
+        vals_n22.append(val)
+    assert sum(vals_n22) == 0
+
     manifest["T3C_family3_collective"] = {
         "N6_circulant_P_zero": str(P6_zero),
         "N6_circulant_P_dist": str(p_dist_6),
@@ -621,6 +691,8 @@ def run_all_verifications():
         "N6_circulant_P_pert_delta1": str(P6_pert),
         "N6_min_ov2": str(min(ov6)),
         "N6_max_ov2": str(max(ov6)),
+        "N6_circulant_nonzero_proper_subsets": 62,
+        "N22_hessenberg_proper_subset_regression_size": 57,
         "all_m_hessenberg_5_12_13": fam3_allm,
     }
 
