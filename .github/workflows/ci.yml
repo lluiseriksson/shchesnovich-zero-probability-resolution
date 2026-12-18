@@ -47,8 +47,11 @@ jobs:
           import re
 
           src = Path("ShchesnovichZeroProb.lean").read_text(encoding="utf-8")
+          # Strip block comments /- ... -/ and line comments -- ... before scanning code
+          code = re.sub(r"/-.*?-/", "", src, flags=re.DOTALL)
+          code = re.sub(r"--.*", "", code)
           for forbidden in ("sorry", "admit", "native_decide", "axiom "):
-              assert forbidden not in src, f"Forbidden token found: {forbidden}"
+              assert forbidden not in code, f"Forbidden token found in Lean code: {forbidden}"
 
           out = Path("axioms.out").read_text(encoding="utf-8")
           allowed = {"propext", "Quot.sound"}
